@@ -84,6 +84,10 @@ button:focus-visible { outline: 3px solid var(--primary-color); outline-offset: 
 #bus p { margin: 6px 0 0; font-size: 0.78rem; color: var(--secondary-text-color); }
 #bus-link { display: inline-flex; align-items: center; min-height: 44px; font-size: 0.85rem; color: var(--primary-color); }
 #about { margin: 16px 6px 0; font-size: 0.78rem; color: var(--secondary-text-color); }
-#maker { display: flex; align-items: center; justify-content: center; width: fit-content; min-height: 44px; margin: 8px auto 0; padding: 0 10px; border-radius: 10px; }
-#maker:focus-visible { outline: 3px solid var(--primary-color); outline-offset: 2px; }
+#signature { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin: 8px 6px 0; }
+#maker, #coffee { display: flex; align-items: center; min-height: 44px; border-radius: 10px; }
+#coffee { color: #14202b; font-size: 0.78rem; font-weight: 600; text-decoration: none; }
+#coffee span { display: flex; align-items: center; gap: 5px; padding: 5px 11px 5px 9px; border-radius: 999px; background: #ffdd00; white-space: nowrap; }
+#coffee ha-icon { display: flex; --mdc-icon-size: 17px; }
+#maker:focus-visible, #coffee:focus-visible { outline: 3px solid var(--primary-color); outline-offset: 2px; }
 #maker img { display: block; height: 30px; width: auto; }
