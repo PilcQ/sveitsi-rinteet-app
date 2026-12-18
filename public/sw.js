@@ -1,5 +1,5 @@
 // Verkko ensin, muisti varalla: sovellus aukeaa ilman yhteyttäkin, mutta päivitykset näkyvät heti.
-const CACHE = "sveitsi-v11";
+const CACHE = "sveitsi-v12";
 const SHELL = ["./", "style.css", "app.js", "state.js", "bus.js", "share.js", "icons.js", "sveitsi-rinteet-card.js", "manifest.webmanifest", "icon-192.png", "made-by-pilcq.svg", "made-by-pilcq-dark.svg", "buy-me-a-coffee.png"];
 const TIMEOUT = 8000;
 

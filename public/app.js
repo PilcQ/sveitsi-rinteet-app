@@ -98,7 +98,8 @@ $("bus-link").href = BUS.url;
 
 $("share-title").textContent = T.share;
 $("share-note").textContent = T.shareNote;
-$("share").addEventListener("click", async () => {
+$("share-small").setAttribute("aria-label", T.shareNote);
+async function share() {
   const text = shareText(data, new Date(), fi);
   const url = new URL("./", location.href).href;
   try {
@@ -109,7 +110,9 @@ $("share").addEventListener("click", async () => {
   } catch (err) {
     if (err.name !== "AbortError") console.warn(err); // käyttäjä sulki jakovalikon
   }
-});
+}
+$("share").addEventListener("click", share);
+$("share-small").addEventListener("click", share);
 
 function drawBus() {
   const buses = busesLeft(new Date());
