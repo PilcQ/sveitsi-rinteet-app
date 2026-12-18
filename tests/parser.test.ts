@@ -1,6 +1,6 @@
 import { readFileSync } from "node:fs";
 import { expect, test } from "vitest";
-import { hoursFor, hoursText, parseHoursText, parsePost, parsePosts, parseSlopesPage, parseWeeklyHours, type Hours } from "../src/parser";
+import { hoursFor, hoursText, parseHoursText, parsePost, parsePosts, parseSlopesPage, parseWeeklyHours, type Hours, latestNews } from "../src/parser";
 import { currentWeather, forecastUrl, freshSnow, parseForecast, parseSnow, snowUrl, sunIsUp } from "../src/weather";
 
 const load = (name: string) => readFileSync(new URL(`fixtures/${name}`, import.meta.url), "utf8");
@@ -86,4 +86,15 @@ test("luonnonlumi", () => {
   expect(freshSnow(snow, new Date("2026-12-15T15:00:00Z"))).toEqual(snow);
   expect(freshSnow(snow, new Date("2026-12-15T15:01:00Z"))).toBeNull();
   expect(snowUrl(new Date("2026-12-15T10:20:00Z"))).toContain("starttime=2026-12-15T04%3A00%3A00Z");
+});
+
+test("uusin tiedote", () => {
+  const posts = JSON.parse(load("posts.json"));
+  const expected = { title: "Joulunajan aukiolot", date: "2026-12-10", link: "https://sveitsinhiihtokeskus.fi/ajankohtaista/joulunajan-aukiolot-2/" };
+  expect(latestNews(posts)).toEqual(expected);
+  expect(latestNews([...posts].reverse())).toEqual(expected);
+  const post = { id: 1, date: "2026-12-17T08:00:00", link: "https://sveitsinhiihtokeskus.fi/x/", title: { rendered: "lumi &amp; aurinko &#8211; <b>auki</b>" }, content: { rendered: "" } };
+  expect(latestNews([post, ...posts])!.title).toBe("Lumi & aurinko – auki");
+  expect(latestNews([{ ...post, link: "javascript:alert(1)" }])).toBeNull();
+  expect(latestNews([])).toBeNull();
 });

@@ -18,9 +18,14 @@
   <main>
     <div id="message" role="status"><span id="message-text"></span><button id="retry" type="button" hidden></button></div>
     <div id="card"></div>
+    <a id="news" target="_blank" rel="noopener" hidden>
+      <span class="round-icon"><ha-icon icon="mdi:bullhorn-outline"></ha-icon></span>
+      <span class="news-text"><span id="news-label"></span><strong id="news-title" lang="fi"></strong></span>
+      <ha-icon icon="mdi:chevron-right"></ha-icon>
+    </a>
     <section id="bus" aria-labelledby="bus-title" hidden>
       <div class="bus-head">
-        <span class="bus-icon"><ha-icon icon="mdi:bus"></ha-icon></span>
+        <span class="round-icon"><ha-icon icon="mdi:bus"></ha-icon></span>
         <h2 id="bus-title"></h2><span id="bus-days"></span>
       </div>
       <div id="bus-slopes"><h3></h3><ul></ul><p></p></div>

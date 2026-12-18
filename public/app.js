@@ -39,6 +39,7 @@ const T = fi
       installButton: "Asenna",
       ios: "Avaa Jaa-valikko ja valitse Lisää Koti-valikkoon.",
       close: "Sulje",
+      news: "Ajankohtaista",
       bus: `Bussit · Linja ${BUS.line}`,
       busDays: "Ma–pe",
       busSlopes: "Rautatieasema → hiihtokeskus",
@@ -57,6 +58,7 @@ const T = fi
       installButton: "Install",
       ios: "Open the Share menu and choose Add to Home Screen.",
       close: "Close",
+      news: "News in Finnish",
       bus: `Buses · Line ${BUS.line}`,
       busDays: "Mon–Fri",
       busSlopes: "Railway station → ski centre",
@@ -103,6 +105,16 @@ function drawBus() {
   }
 }
 
+function drawNews() {
+  const news = data.news;
+  $("news").hidden = !news;
+  if (!news) return;
+  const [, m, d] = news.date.split("-").map(Number);
+  $("news").href = news.link;
+  $("news-label").textContent = `${T.news} · ${d}.${m}.`;
+  $("news-title").textContent = news.title;
+}
+
 let card;
 let data;
 let loadedAt = 0;
@@ -110,6 +122,7 @@ let loadedAt = 0;
 function draw() {
   drawBus();
   if (!data) return;
+  drawNews();
   if (!card) {
     card = document.createElement("sveitsi-rinteet-card");
     card.setConfig({});

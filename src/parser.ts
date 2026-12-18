@@ -286,6 +286,23 @@ export function parsePosts(posts: Post[]): Exceptions {
   return Object.assign({}, ...items.map((i) => parsePost(i.content, i.date, i.link)));
 }
 
+export interface News {
+  title: string;
+  date: string;
+  link: string;
+}
+
+/** Uusimman tiedotteen otsikko. Sivusto kirjoittaa osan otsikoista pienellä alkukirjaimella. */
+export function latestNews(posts: Post[]): News | null {
+  const found = posts.flatMap((post) => {
+    const date = /^\d{4}-\d{2}-\d{2}T[\d:]+/.exec(post?.date ?? "")?.[0];
+    const title = clean(stripTags(post?.title?.rendered ?? "")).slice(0, 200);
+    return date && title && /^https:\/\/sveitsinhiihtokeskus\.fi\//.test(post.link ?? "") ? [{ title, date, link: post.link! }] : [];
+  });
+  const news = found.sort((a, b) => (a.date < b.date ? 1 : -1))[0];
+  return news ? { ...news, title: news.title[0]!.toUpperCase() + news.title.slice(1), date: news.date.slice(0, 10) } : null;
+}
+
 /** "TÄNÄÄN Suljettu" > tiedotteen poikkeus > "TÄNÄÄN x-y" > viikkotaulukko. */
 export function hoursFor(
   day: string, weekly: Weekly, exceptions: Exceptions, header: Hours | null, headerDay: string | null,

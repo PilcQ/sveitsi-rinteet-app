@@ -62,10 +62,16 @@ button {
 }
 button:focus-visible { outline: 3px solid var(--primary-color); outline-offset: 2px; }
 #install-close { min-width: 44px; padding: 0; background: none; color: var(--secondary-text-color); font-size: 1.5rem; }
+#news { display: flex; align-items: center; gap: 10px; margin-top: 12px; padding: 12px 10px 12px 16px; border-radius: 16px; background: var(--card-background-color); box-shadow: var(--card-shadow); color: var(--primary-text-color); text-decoration: none; }
+#news:focus-visible { outline: 3px solid var(--primary-color); outline-offset: 2px; }
+#news > ha-icon { display: flex; color: var(--secondary-text-color); }
+.news-text { flex: 1; min-width: 0; line-height: 1.35; }
+#news-label { display: block; font-size: 0.82rem; color: var(--secondary-text-color); }
+#news-title { font-weight: 600; overflow-wrap: anywhere; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; }
 #bus { margin-top: 12px; padding: 14px 16px 6px; border-radius: 16px; background: var(--card-background-color); box-shadow: var(--card-shadow); }
 .bus-head { display: flex; align-items: center; gap: 10px; }
-.bus-icon { display: grid; place-items: center; width: 40px; height: 40px; margin-right: 4px; border-radius: 50%; background: color-mix(in srgb, var(--primary-color) 15%, transparent); color: var(--primary-color); }
-.bus-icon ha-icon, .bus-icon svg { display: block; }
+.round-icon { flex-shrink: 0; display: grid; place-items: center; width: 40px; height: 40px; margin-right: 4px; border-radius: 50%; background: color-mix(in srgb, var(--primary-color) 15%, transparent); color: var(--primary-color); }
+.round-icon ha-icon, .round-icon svg { display: block; }
 #bus h2 { margin: 0; font-size: 1.05rem; font-weight: 600; }
 #bus-days { color: var(--secondary-text-color); }
 #bus h3 { margin: 12px 0 0; font-size: 0.9rem; font-weight: 600; }

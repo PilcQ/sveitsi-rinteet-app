@@ -27,7 +27,7 @@ async function previousState(): Promise<State> {
 
 const now = new Date();
 const state = await previousState();
-state.next = { status: 0, schedule: state.next.schedule - SLACK, weather: state.forecast ? state.next.weather - SLACK : 0, snow: state.next.snow - SLACK };
+state.next = { status: 0, schedule: state.news === undefined ? 0 : state.next.schedule - SLACK, weather: state.forecast ? state.next.weather - SLACK : 0, snow: state.next.snow - SLACK };
 await refresh(state, now, fetch);
 const status = toApi(state, now);
 
@@ -42,5 +42,5 @@ if (status) {
 }
 if (status && state.statusAt !== now.getTime()) console.warn("::warning::Rinteet-sivua ei saatu: julkaistaan edellinen tieto.");
 console.log(
-  JSON.stringify({ lifts: status?.lifts, slopes: status?.slopes, weather: status?.weather, forecast: status?.forecast.length, snow: status?.snow, updated: status?.updated, days: status?.days.map((d) => `${d.date} ${d.hours}${d.note ? ` (${d.note})` : ""}`) }, null, 2),
+  JSON.stringify({ lifts: status?.lifts, slopes: status?.slopes, weather: status?.weather, forecast: status?.forecast.length, snow: status?.snow, news: status?.news, updated: status?.updated, days: status?.days.map((d) => `${d.date} ${d.hours}${d.note ? ` (${d.note})` : ""}`) }, null, 2),
 );
