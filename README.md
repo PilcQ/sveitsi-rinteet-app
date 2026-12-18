@@ -39,8 +39,8 @@ Rinnenäkymä on sama kuin Home Assistant -integraatiossa
 
 ## Jaa rinnetilanne kaverille
 
-Puhelimessa **Lähdetäänkö laskemaan?** -rivi ja alareunan jakokuvake avaavat puhelimen oman jakovalikon.
-Niitä ei näytetä tietokoneen selaimessa. Näin viesti näkyy kaverille (ulkoasu vaihtelee viestisovelluksen mukaan):
+Puhelimessa **Lähdetäänkö laskemaan?** -rivi avaa puhelimen oman jakovalikon.
+Sitä ei näytetä tietokoneen selaimessa. Näin viesti näkyy kaverille (ulkoasu vaihtelee viestisovelluksen mukaan):
 
 <img src="docs/viesti.png" alt="Jaettu viesti: esikatselukuva, rinnetilanne ja linkki sovellukseen" width="360">
 

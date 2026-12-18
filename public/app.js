@@ -98,7 +98,6 @@ $("bus-link").href = BUS.url;
 
 $("share-title").textContent = T.share;
 $("share-note").textContent = T.shareNote;
-$("share-small").setAttribute("aria-label", T.shareNote);
 async function share() {
   const text = shareText(data, new Date(), fi);
   const url = new URL("./", location.href).href;
@@ -113,10 +112,8 @@ async function share() {
 }
 // Jakaminen ja aloitusnäytölle lisääminen näkyvät vain kosketusnäytöllä: puhelimessa ja tabletissa, ei tietokoneen selaimessa.
 const touch = matchMedia("(pointer: coarse)").matches;
-for (const id of ["share", "share-small"]) {
-  $(id).hidden = !touch;
-  $(id).addEventListener("click", share);
-}
+$("share").hidden = !touch;
+$("share").addEventListener("click", share);
 
 function drawBus() {
   const buses = busesLeft(new Date());
