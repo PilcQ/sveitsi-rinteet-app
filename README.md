@@ -53,6 +53,8 @@ GitHub Pagesiin. Lähteitä haetaan siis yhteisesti kaikille käyttäjille.
 - Ajankohtaista-rivi näyttää hiihtokeskuksen uusimman tiedotteen otsikon ja linkin siihen (enintään 45 päivää vanha).
 - Bussirivi näyttää linjan 8 jäljellä olevat vuorot samalta päivältä ja arvion, milloin bussi on hiihtokeskuksella tai paluubussi Golftien pysäkillä. Se on piilossa viikonloppuisin, pyhinä ja viimeisen
   vuoron jälkeen. Ajat ja voimassaolo ovat tiedostossa `public/bus.js`: päivitä ne, kun aikataulu vaihtuu.
+- **Lähdetäänkö laskemaan?** avaa puhelimen jakovalikon. Viestissä on sen hetken tilanne tai seuraava aukioloaika ja linkki.
+  Linkin esikatselukuva on `public/share.jpg`.
 - Ei kirjautumista, evästeitä eikä seurantaa.
 - GitHub voi myöhästyttää ajastettuja hakuja. Ajastus myös pysähtyy, jos repossa ei tapahdu mitään
   60 päivään: käynnistä se silloin uudelleen **Actions**-välilehdeltä.

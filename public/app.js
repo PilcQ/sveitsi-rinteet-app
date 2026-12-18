@@ -1,6 +1,7 @@
 import { ICONS } from "./icons.js";
 import { toStates } from "./state.js";
 import { BUS, busesLeft } from "./bus.js";
+import { shareText } from "./share.js";
 
 // Home Assistantin peruselementit, joita kortti käyttää.
 customElements.define(
@@ -49,6 +50,9 @@ const T = fi
       busArrives: "perillä ~{t}",
       busAtStop: "pysäkillä ~{t}",
       busLink: "Aikataulut: Hyvinkään Liikenne",
+      share: "Lähdetäänkö laskemaan?",
+      shareNote: "Jaa rinnetilanne kaverille",
+      copied: "Viesti kopioitu. Liitä se keskusteluun.",
       about: "Epävirallinen sovellus. Sää: Ilmatieteen laitos, avoin data (CC BY 4.0).",
     }
   : {
@@ -70,6 +74,9 @@ const T = fi
       busArrives: "arrives ~{t}",
       busAtStop: "at stop ~{t}",
       busLink: "Timetables: Hyvinkään Liikenne",
+      share: "Shall we go skiing?",
+      shareNote: "Share the slope status with a friend",
+      copied: "Message copied. Paste it into a chat.",
       about: "Unofficial app. Weather: Finnish Meteorological Institute, open data (CC BY 4.0).",
     };
 
@@ -88,6 +95,21 @@ $("bus-title").textContent = T.bus;
 $("bus-days").textContent = T.busDays;
 $("bus-link").textContent = T.busLink;
 $("bus-link").href = BUS.url;
+
+$("share-title").textContent = T.share;
+$("share-note").textContent = T.shareNote;
+$("share").addEventListener("click", async () => {
+  const text = shareText(data, new Date(), fi);
+  const url = new URL("./", location.href).href;
+  try {
+    if (navigator.share) return await navigator.share({ text, url });
+    await navigator.clipboard.writeText(`${text}\n${url}`); // selain ilman jakovalikkoa
+    $("share-note").textContent = T.copied;
+    setTimeout(() => ($("share-note").textContent = T.shareNote), 4000);
+  } catch (err) {
+    if (err.name !== "AbortError") console.warn(err); // käyttäjä sulki jakovalikon
+  }
+});
 
 function drawBus() {
   const buses = busesLeft(new Date());
