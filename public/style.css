@@ -1,0 +1,65 @@
+:root {
+  color-scheme: light dark;
+  --page: #e9eef5;
+  --card-background-color: #fff;
+  --secondary-background-color: #eef1f5;
+  --primary-text-color: #1b1f24;
+  --secondary-text-color: #5a636e;
+  --divider-color: rgba(60, 72, 88, 0.2);
+  --primary-color: #1565c0;
+  --card-shadow: 0 1px 3px rgba(16, 32, 64, 0.16), 0 8px 24px rgba(16, 32, 64, 0.08);
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --page: #0c1118;
+    --card-background-color: #18202a;
+    --secondary-background-color: #232d39;
+    --primary-text-color: #eef2f6;
+    --secondary-text-color: #a5b0bd;
+    --divider-color: rgba(200, 215, 235, 0.2);
+    --primary-color: #64b0f7;
+    --card-shadow: none;
+  }
+}
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+body {
+  margin: 0;
+  background: var(--page);
+  color: var(--primary-text-color);
+  font: 16px/1.45 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  -webkit-text-size-adjust: 100%;
+}
+main {
+  max-width: 480px;
+  margin: 0 auto;
+  padding: calc(12px + env(safe-area-inset-top)) 12px calc(20px + env(safe-area-inset-bottom));
+}
+#message, #install {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 14px;
+  border-radius: 12px;
+  background: var(--card-background-color);
+  font-size: 0.9rem;
+}
+#message { margin-bottom: 12px; justify-content: space-between; }
+#install { margin-top: 12px; }
+#install > div { flex: 1; display: flex; flex-direction: column; }
+#install-text { color: var(--secondary-text-color); }
+button {
+  flex-shrink: 0;
+  min-height: 44px;
+  padding: 0 16px;
+  border: 0;
+  border-radius: 10px;
+  background: #1565c0;
+  color: #fff;
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+}
+button:focus-visible { outline: 3px solid var(--primary-color); outline-offset: 2px; }
+#install-close { min-width: 44px; padding: 0; background: none; color: var(--secondary-text-color); font-size: 1.5rem; }
+#about { margin: 16px 6px 0; font-size: 0.78rem; color: var(--secondary-text-color); }
