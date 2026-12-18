@@ -11,7 +11,17 @@ Androidissa ilman sovelluskauppaa: avaa osoite ja lisää se aloitusnäytölle.
 Näkymä on sama kuin Home Assistant -integraatiossa
 [ha-sveitsi-rinteet](https://github.com/PilcQ/ha-sveitsi-rinteet), jota tämä ei tarvitse.
 
-**Sovellus:** https://pilcq.github.io/sveitsi-rinteet-app/
+> [!TIP]
+> **Avaa sovellus:** [pilcq.github.io/sveitsi-rinteet-app/](https://pilcq.github.io/sveitsi-rinteet-app/)
+>
+> Näin saat sen puhelimen aloitusnäytölle:
+>
+> - **iPhone ja iPad:** avaa osoite Safarissa, valitse **Jaa** (neliö ja nuoli ylös; uudemmissa
+>   iOS-versioissa valikon **⋯** takana) → **Lisää Koti-valikkoon** → **Lisää**.
+> - **Android:** avaa osoite Chromessa ja valitse **Asenna**, jos sivu ehdottaa sitä. Muuten valikko **⋮** →
+>   **Lisää aloitusnäytölle** → **Asenna**.
+>
+> Sen jälkeen sovellus avautuu omasta kuvakkeestaan ja päivittyy itsestään.
 
 ## Miten se toimii
 
