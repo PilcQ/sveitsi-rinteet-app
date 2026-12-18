@@ -37,6 +37,28 @@ Rinnenäkymä on sama kuin Home Assistant -integraatiossa
 |:---:|:---:|
 | <img src="docs/auki.png" alt="Sovellus iltapäivällä: rinne on auki, 5/5 hissiä ja 4/10 rinnettä, jäljellä olevat bussivuorot" width="320"> | <img src="docs/avautuu.png" alt="Sovellus aamulla tummassa teemassa: rinne avautuu klo 16, kaikki päivän bussivuorot" width="320"> |
 
+## Jaa rinnetilanne kaverille
+
+Puhelimessa **Lähdetäänkö laskemaan?** -rivi ja alareunan jakokuvake avaavat puhelimen oman jakovalikon.
+Niitä ei näytetä tietokoneen selaimessa. Näin viesti näkyy kaverille (ulkoasu vaihtelee viestisovelluksen mukaan):
+
+<img src="docs/viesti.png" alt="Jaettu viesti: esikatselukuva, rinnetilanne ja linkki sovellukseen" width="360">
+
+Viesti alkaa aina kysymyksellä *Lähdetäänkö laskemaan?* ja päättyy linkkiin. Väliin tulee sen hetken tilanne:
+
+| Tilanne | Teksti |
+|---|---|
+| Auki nyt | Hyvinkään Sveitsissä nyt auki 5/5 hissiä ja 4/10 rinnettä, tänään 16–20. |
+| Auki nyt, hissimäärät puuttuvat tai ovat yli 3 tuntia vanhoja | Hyvinkään Sveitsi on nyt auki, tänään 16–20. |
+| Avautuu myöhemmin tänään | Hyvinkään Sveitsi on auki tänään 16–20: 5/5 hissiä ja 4/10 rinnettä. |
+| Auki seuraavan kerran huomenna | Hyvinkään Sveitsi on auki huomenna 10–16. |
+| Auki seuraavan kerran myöhemmin | Hyvinkään Sveitsi on auki la 26.12. 10–18. |
+| Aukiolo ei ole tiedossa | Vain kysymys ja linkki |
+
+Jos puhelimen kieli on englanti, viesti on englanniksi: *Shall we go skiing? Sveitsi ski centre in Hyvinkää is
+open now: 5/5 lifts and 4/10 slopes, today 16–20.* Tekstit ovat tiedostossa `public/share.js` ja
+esikatselukuva on `public/share.jpg`.
+
 ## Miten se toimii
 
 GitHub Actions (`.github/workflows/pages.yml`) hakee tiedot 15 minuutin välein ja julkaisee sovelluksen
@@ -53,8 +75,6 @@ GitHub Pagesiin. Lähteitä haetaan siis yhteisesti kaikille käyttäjille.
 - Ajankohtaista-rivi näyttää hiihtokeskuksen uusimman tiedotteen otsikon ja linkin siihen (enintään 45 päivää vanha).
 - Bussirivi näyttää linjan 8 jäljellä olevat vuorot samalta päivältä ja arvion, milloin bussi on hiihtokeskuksella tai paluubussi Golftien pysäkillä. Se on piilossa viikonloppuisin, pyhinä ja viimeisen
   vuoron jälkeen. Ajat ja voimassaolo ovat tiedostossa `public/bus.js`: päivitä ne, kun aikataulu vaihtuu.
-- **Lähdetäänkö laskemaan?** avaa puhelimen jakovalikon (ei näy tietokoneen selaimessa). Viestissä on sen hetken tilanne tai seuraava aukioloaika ja linkki.
-  Linkin esikatselukuva on `public/share.jpg`.
 - Ei kirjautumista, evästeitä eikä seurantaa.
 - GitHub voi myöhästyttää ajastettuja hakuja. Ajastus myös pysähtyy, jos repossa ei tapahdu mitään
   60 päivään: käynnistä se silloin uudelleen **Actions**-välilehdeltä.
