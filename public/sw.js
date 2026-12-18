@@ -4,7 +4,10 @@ const SHELL = ["./", "style.css", "app.js", "state.js", "icons.js", "sveitsi-rin
 const TIMEOUT = 8000;
 
 self.addEventListener("install", (e) => {
-  e.waitUntil(caches.open(CACHE).then((c) => c.addAll(SHELL)).then(() => self.skipWaiting()));
+  e.waitUntil(caches.open(CACHE)
+      // Tilanne talteen heti ensimmäisellä avauksella; sen puuttuminen ei estä asennusta.
+      .then((c) => Promise.all([c.addAll(SHELL), c.add("status.json").catch(() => {})]))
+      .then(() => self.skipWaiting()));
 });
 self.addEventListener("activate", (e) => {
   e.waitUntil(
