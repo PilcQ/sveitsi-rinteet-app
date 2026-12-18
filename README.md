@@ -3,12 +3,12 @@
 [![Tests](https://github.com/PilcQ/sveitsi-rinteet-app/actions/workflows/tests.yml/badge.svg)](https://github.com/PilcQ/sveitsi-rinteet-app/actions/workflows/tests.yml)
 [![Buy Me a Coffee](https://img.shields.io/badge/Buy%20Me%20a%20Coffee-pilcq-FFDD00?logo=buymeacoffee&logoColor=black)](https://buymeacoffee.com/pilcq)
 
-Hyvinkään Sveitsin avoimet hissit ja rinteet, aukioloajat ja sää puhelimessa. Toimii iPhonessa ja
+Hyvinkään Sveitsin avoimet hissit ja rinteet, aukioloajat, sää ja bussivuorot puhelimessa. Toimii iPhonessa ja
 Androidissa ilman sovelluskauppaa: avaa osoite ja lisää se aloitusnäytölle.
 
 > Epävirallinen sovellus. Sveitsin hiihtokeskus ei ole tehnyt tätä.
 
-Näkymä on sama kuin Home Assistant -integraatiossa
+Rinnenäkymä on sama kuin Home Assistant -integraatiossa
 [ha-sveitsi-rinteet](https://github.com/PilcQ/ha-sveitsi-rinteet), jota tämä ei tarvitse.
 
 > [!TIP]
@@ -26,6 +26,10 @@ Näkymä on sama kuin Home Assistant -integraatiossa
 >   **Lisää aloitusnäytölle** → **Asenna**.
 >
 > Sen jälkeen sovellus avautuu omasta kuvakkeestaan ja päivittyy itsestään.
+
+| Rinne auki | Avautuu myöhemmin (tumma teema) |
+|:---:|:---:|
+| <img src="docs/auki.png" alt="Sovellus iltapäivällä: rinne on auki, 5/5 hissiä ja 4/10 rinnettä, jäljellä olevat bussivuorot" width="320"> | <img src="docs/avautuu.png" alt="Sovellus aamulla tummassa teemassa: rinne avautuu klo 16, kaikki päivän bussivuorot" width="320"> |
 
 ## Miten se toimii
 
