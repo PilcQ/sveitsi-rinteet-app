@@ -2,21 +2,24 @@ import { expect, test } from "vitest";
 // @ts-expect-error selaimen tiedosto ilman tyyppejä
 import { busesLeft, runsOn } from "../public/bus.js";
 
-const ALL = { toSlopes: ["13:45", "14:45", "15:45", "16:45"], toStation: ["17:10", "18:10", "20:02"] };
+const ALL = { toSlopes: ["13:45", "14:45", "15:45", "16:45"], toStation: [{ time: "17:10", stop: "17:20" }, { time: "18:10", stop: "18:20" }, { time: "20:02", stop: "20:08" }] };
 
 test("aamulla näkyvät kaikki päivän vuorot", () => {
   expect(busesLeft(new Date("2026-12-18T10:00:00+02:00"))).toEqual(ALL);
 });
 test("menneet vuorot jäävät pois, lähtöminuutilla vuoro näkyy vielä", () => {
   expect(busesLeft(new Date("2026-12-18T15:45:50+02:00"))).toEqual({ toSlopes: ["15:45", "16:45"], toStation: ALL.toStation });
-  expect(busesLeft(new Date("2026-12-18T17:11:00+02:00"))).toEqual({ toSlopes: [], toStation: ["18:10", "20:02"] });
+  // Paluubussi näkyy, kunnes se on ollut Golftien pysäkillä.
+  expect(busesLeft(new Date("2026-12-18T17:20:30+02:00"))).toEqual({ toSlopes: [], toStation: ALL.toStation });
+  expect(busesLeft(new Date("2026-12-18T17:21:00+02:00"))).toEqual({ toSlopes: [], toStation: ALL.toStation.slice(1) });
 });
 test("viimeisen vuoron jälkeen ei näy mitään, eikä heti puolenyön jälkeen lauantaina", () => {
-  expect(busesLeft(new Date("2026-12-18T20:03:00+02:00"))).toBeNull();
+  expect(busesLeft(new Date("2026-12-18T20:08:00+02:00"))!.toStation).toHaveLength(1);
+  expect(busesLeft(new Date("2026-12-18T20:09:00+02:00"))).toBeNull();
   expect(busesLeft(new Date("2026-12-19T00:10:00+02:00"))).toBeNull();
 });
 test("kesäaika", () => {
-  expect(busesLeft(new Date("2027-03-30T17:30:00+03:00"))).toEqual({ toSlopes: [], toStation: ["18:10", "20:02"] });
+  expect(busesLeft(new Date("2027-03-30T17:30:00+03:00"))).toEqual({ toSlopes: [], toStation: ALL.toStation.slice(1) });
 });
 test("viikonloput ja pyhät", () => {
   const not = ["2026-12-19", "2026-12-20", "2026-12-24", "2026-12-25", "2026-12-26", "2027-01-01", "2027-01-06", "2027-03-26", "2027-03-29", "2027-05-06"];
