@@ -1,6 +1,6 @@
 // Verkko ensin, muisti varalla: sovellus aukeaa ilman yhteyttäkin, mutta päivitykset näkyvät heti.
 const CACHE = "sveitsi-v1";
-const SHELL = ["/", "/style.css", "/app.js", "/state.js", "/icons.js", "/sveitsi-rinteet-card.js", "/manifest.webmanifest", "/icon-192.png"];
+const SHELL = ["./", "style.css", "app.js", "state.js", "icons.js", "sveitsi-rinteet-card.js", "manifest.webmanifest", "icon-192.png"];
 const TIMEOUT = 8000;
 
 self.addEventListener("install", (e) => {
@@ -9,7 +9,7 @@ self.addEventListener("install", (e) => {
 self.addEventListener("activate", (e) => {
   e.waitUntil(
     caches.keys()
-      .then((keys) => Promise.all(keys.filter((k) => k !== CACHE).map((k) => caches.delete(k))))
+      .then((keys) => Promise.all(keys.filter((k) => k.startsWith("sveitsi-") && k !== CACHE).map((k) => caches.delete(k))))
       .then(() => self.clients.claim()),
   );
 });

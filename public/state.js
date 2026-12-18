@@ -1,4 +1,4 @@
-// Muuttaa /api/status-vastauksen samoiksi tiloiksi, joita kortti lukee Home Assistantissa.
+// Muuttaa status.json-tiedoston samoiksi tiloiksi, joita kortti lukee Home Assistantissa.
 
 /** Tätä vanhempia hissi- ja rinnemääriä ei näytetä enää nykytilanteena. */
 export const MAX_AGE = 3 * 60 * 60 * 1000;

@@ -11,26 +11,33 @@ Androidissa ilman sovelluskauppaa: avaa osoite ja lisää se aloitusnäytölle.
 Näkymä on sama kuin Home Assistant -integraatiossa
 [ha-sveitsi-rinteet](https://github.com/PilcQ/ha-sveitsi-rinteet), jota tämä ei tarvitse.
 
-## Julkaisu Cloudflareen
-
-1. Kirjaudu osoitteeseen [dash.cloudflare.com](https://dash.cloudflare.com) (ilmainen tili riittää).
-2. **Workers & Pages → Create application → GitHub** ja valitse tämä repo.
-3. Pidä nimi `sveitsi-rinteet` ja julkaisukomento `npx wrangler deploy` ja valitse **Save and Deploy**. Tallennustila luodaan automaattisesti.
-
-Sen jälkeen jokainen muutos `main`-haaraan julkaistaan itsestään.
+**Sovellus:** https://pilcq.github.io/sveitsi-rinteet-app/
 
 ## Miten se toimii
 
+GitHub Actions (`.github/workflows/pages.yml`) hakee tiedot puolen tunnin välein ja julkaisee sovelluksen
+GitHub Pagesiin. Lähteitä haetaan siis yhteisesti kaikille käyttäjille.
+
 | Osa | Tehtävä |
 |---|---|
-| `src/` | Cloudflare Worker: hakee tiedot ja vastaa osoitteessa `/api/status` |
 | `public/` | Sovellus. `sveitsi-rinteet-card.js` on integraation kortti sellaisenaan. |
+| `src/` | Tietojen haku ja jäsennys |
+| `scripts/build-site.ts` | Kokoaa julkaistavan sivun ja tiedoston `status.json` |
 
-- Lähteitä haetaan vain, kun joku käyttää sovellusta, ja yhteisesti kaikille: rinteet enintään 10 minuutin,
-  sää 30 minuutin ja aukiolot tunnin välein.
 - Jos lähde ei vastaa, näkyy edellinen tieto ja sen ikä. Yli 3 tuntia vanhoja hissimääriä ei näytetä.
 - Ilman verkkoyhteyttä näkyy viimeksi haettu tilanne.
 - Ei kirjautumista, evästeitä eikä seurantaa.
+- GitHub voi myöhästyttää ajastettuja hakuja. Ajastus myös pysähtyy, jos repossa ei tapahdu mitään
+  60 päivään: käynnistä se silloin uudelleen **Actions**-välilehdeltä.
+
+### Käyttöönotto omassa kopiossa
+
+**Settings → Pages → Source: GitHub Actions** ja sitten **Actions → Julkaisu → Run workflow**.
+
+### Cloudflare (vaihtoehto)
+
+Sama sovellus toimii myös Cloudflare Workerina (`src/index.ts`, `wrangler.jsonc`), jolloin tiedot haetaan
+tarvittaessa 10 minuutin välein: `npx wrangler deploy`.
 
 ## Kehitys
 

@@ -16,7 +16,7 @@ const USER_AGENT = "SveitsiRinteetApp/1.0 (+https://github.com/PilcQ/sveitsi-rin
 const TIME_ZONE = "Europe/Helsinki";
 const DAYS = 9;
 
-/** KV:hen tallennettava tila. */
+/** Hakujen välillä säilytettävä tila. */
 export interface State {
   status?: SlopeStatus;
   statusAt?: number;
@@ -38,7 +38,7 @@ export interface Day {
   note: string | null;
   link: string | null;
 }
-/** /api/status */
+/** status.json */
 export interface ApiStatus {
   updated: string;
   lifts: Counter | null;
@@ -82,6 +82,10 @@ async function get(fetcher: typeof fetch, url: string): Promise<Response> {
   });
   if (!resp.ok) throw new Error(`${url} palautti HTTP ${resp.status}`);
   return resp;
+}
+
+export function emptyState(): State {
+  return { next: { status: 0, schedule: 0, weather: 0 } };
 }
 
 /** Päivittää vanhentuneet osat. Virheessä edellinen tieto jää voimaan. Palauttaa, muuttuiko tila. */

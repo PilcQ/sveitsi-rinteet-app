@@ -106,7 +106,7 @@ function message(text, retry) {
 
 async function load() {
   try {
-    const resp = await fetch("/api/status", { cache: "no-store" });
+    const resp = await fetch("status.json", { cache: "no-store" });
     if (!resp.ok) throw new Error(`HTTP ${resp.status}`);
     data = await resp.json();
     loadedAt = Date.now();
@@ -141,7 +141,7 @@ const store = {
 };
 const installed = matchMedia("(display-mode: standalone)").matches || navigator.standalone === true;
 function offerInstall(text, prompt) {
-  if (installed || store.get("install-closed")) return;
+  if (installed || store.get("sveitsi-install-closed")) return;
   $("install-title").textContent = T.install;
   $("install-text").textContent = text;
   $("install-close").setAttribute("aria-label", T.close);
@@ -155,7 +155,7 @@ function offerInstall(text, prompt) {
 }
 $("install-close").addEventListener("click", () => {
   $("install").hidden = true;
-  store.set("install-closed", "1");
+  store.set("sveitsi-install-closed", "1");
 });
 addEventListener("beforeinstallprompt", (e) => {
   e.preventDefault();
@@ -165,5 +165,5 @@ addEventListener("appinstalled", () => ($("install").hidden = true));
 const ios = /iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
 if (ios) offerInstall(T.ios, null);
 
-if ("serviceWorker" in navigator) navigator.serviceWorker.register("/sw.js").catch(console.warn);
+if ("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js").catch(console.warn);
 load();

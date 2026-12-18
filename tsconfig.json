@@ -2,7 +2,7 @@
   "compilerOptions": {
     "target": "ES2022", "module": "ES2022", "moduleResolution": "bundler", "lib": ["ES2023"],
     "strict": true, "noUncheckedIndexedAccess": true, "skipLibCheck": true, "noEmit": true,
-    "types": ["./worker-configuration.d.ts"]
+    "types": ["./worker-configuration.d.ts", "node"]
   },
-  "include": ["src", "worker-configuration.d.ts"]
+  "include": ["src", "scripts", "worker-configuration.d.ts"]
 }

@@ -4,7 +4,7 @@
   "main": "src/index.ts",
   "compatibility_date": "2026-12-17",
   "workers_dev": true,
-  "assets": { "directory": "./public", "run_worker_first": ["/api/*"] },
+  "assets": { "directory": "./public", "run_worker_first": ["/status.json"] },
   // Ilman id:tä Cloudflare luo tallennustilan itse ensimmäisessä julkaisussa.
   "kv_namespaces": [{ "binding": "STATE" }],
   "observability": { "enabled": true, "traces": { "enabled": true } }
