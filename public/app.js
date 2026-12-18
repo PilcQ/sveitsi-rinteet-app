@@ -38,7 +38,7 @@ const T = fi
       installButton: "Asenna",
       ios: "Avaa Jaa-valikko ja valitse Lisää Koti-valikkoon.",
       close: "Sulje",
-      about: "Epävirallinen sovellus, ei hiihtokeskuksen tekemä. Tarkista poikkeukset hiihtokeskuksen sivulta. Sää: Ilmatieteen laitos, avoin data (CC BY 4.0).",
+      about: "Epävirallinen sovellus, tarkista poikkeukset hiihtokeskuksen sivulta. Sää: Ilmatieteen laitos, avoin data (CC BY 4.0).",
     }
   : {
       loading: "Loading…",
@@ -49,7 +49,7 @@ const T = fi
       installButton: "Install",
       ios: "Open the Share menu and choose Add to Home Screen.",
       close: "Close",
-      about: "Unofficial app, not made by the ski centre. Check exceptions on the ski centre's site. Weather: Finnish Meteorological Institute, open data (CC BY 4.0).",
+      about: "Unofficial app, check exceptions on the ski centre's site. Weather: Finnish Meteorological Institute, open data (CC BY 4.0).",
     };
 
 const $ = (id) => document.getElementById(id);
