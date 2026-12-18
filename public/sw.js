@@ -1,12 +1,12 @@
 // Verkko ensin, muisti varalla: sovellus aukeaa ilman yhteyttäkin, mutta päivitykset näkyvät heti.
-const CACHE = "sveitsi-v12";
+const CACHE = "sveitsi-v13";
 const SHELL = ["./", "style.css", "app.js", "state.js", "bus.js", "share.js", "icons.js", "sveitsi-rinteet-card.js", "manifest.webmanifest", "icon-192.png", "made-by-pilcq.svg", "made-by-pilcq-dark.svg", "buy-me-a-coffee.png"];
 const TIMEOUT = 8000;
 
 self.addEventListener("install", (e) => {
   e.waitUntil(caches.open(CACHE)
       // Tilanne talteen heti ensimmäisellä avauksella; sen puuttuminen ei estä asennusta.
-      .then((c) => Promise.all([c.addAll(SHELL), c.add("status.json").catch(() => {})]))
+      .then((c) => Promise.all([c.addAll(SHELL.map((url) => new Request(url, { cache: "reload" }))), c.add("status.json").catch(() => {})]))
       .then(() => self.skipWaiting()));
 });
 self.addEventListener("activate", (e) => {
@@ -25,7 +25,8 @@ self.addEventListener("fetch", (e) => {
 async function networkFirst(request) {
   const cache = await caches.open(CACHE);
   try {
-    const resp = await fetch(request, { signal: AbortSignal.timeout(TIMEOUT) });
+    // Selaimen oma välimuisti ohitetaan, jotta uusi sivu ei saa rinnalleen vanhaa tyyliä tai koodia.
+    const resp = await fetch(request, { cache: "no-cache", signal: AbortSignal.timeout(TIMEOUT) });
     if (resp.ok) await cache.put(request, resp.clone());
     if (resp.status < 500) return resp;
     return (await fromCache(cache, request)) || resp;
