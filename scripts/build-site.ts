@@ -3,8 +3,9 @@
  * Edellinen tila luetaan julkaistulta sivulta (SITE_URL), jotta häiriössä näkyy viimeisin tieto
  * ja harvoin muuttuvia lähteitä haetaan harvemmin.
  */
-import { cp, rm, writeFile } from "node:fs/promises";
+import { cp, readdir, readFile, rm, writeFile } from "node:fs/promises";
 import { emptyState, refresh, toApi, type State } from "../src/status";
+import { versionAssets } from "../src/version";
 
 const OUT = "dist";
 // Ajastus heittelee muutaman minuutin: hieman etuajassa tullut ajo saa hakea silti.
@@ -34,6 +35,9 @@ const status = toApi(state, now);
 await rm(OUT, { recursive: true, force: true });
 await cp("public", OUT, { recursive: true });
 await rm(`${OUT}/_headers`, { force: true }); // vain Cloudflarelle
+const names = (await readdir(OUT)).filter((f) => /\.(html|js|css)$/.test(f));
+const files = Object.fromEntries(await Promise.all(names.map(async (f) => [f, await readFile(`${OUT}/${f}`, "utf8")] as const)));
+for (const [f, text] of Object.entries(versionAssets(files))) await writeFile(`${OUT}/${f}`, text);
 if (status) {
   await writeFile(`${OUT}/state.json`, JSON.stringify(state));
   await writeFile(`${OUT}/status.json`, JSON.stringify(status));

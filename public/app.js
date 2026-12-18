@@ -111,8 +111,12 @@ async function share() {
     if (err.name !== "AbortError") console.warn(err); // käyttäjä sulki jakovalikon
   }
 }
-$("share").addEventListener("click", share);
-$("share-small").addEventListener("click", share);
+// Jakaminen näkyy vain kosketusnäytöllä: puhelimessa ja tabletissa, ei tietokoneen selaimessa.
+const touch = matchMedia("(pointer: coarse)").matches;
+for (const id of ["share", "share-small"]) {
+  $(id).hidden = !touch;
+  $(id).addEventListener("click", share);
+}
 
 function drawBus() {
   const buses = busesLeft(new Date());
