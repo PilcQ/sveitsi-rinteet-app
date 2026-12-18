@@ -14,6 +14,10 @@ Näkymä on sama kuin Home Assistant -integraatiossa
 > [!TIP]
 > **Avaa sovellus:** [pilcq.github.io/sveitsi-rinteet-app/](https://pilcq.github.io/sveitsi-rinteet-app/)
 >
+> Luetko tätä tietokoneella? Avaa sovellus puhelimeen osoittamalla koodia puhelimen kameralla:
+>
+> <img src="docs/qr.png" alt="QR-koodi: pilcq.github.io/sveitsi-rinteet-app" width="180">
+>
 > Näin saat sen puhelimen aloitusnäytölle:
 >
 > - **iPhone ja iPad:** avaa osoite Safarissa, valitse **Jaa** (neliö ja nuoli ylös; uudemmissa
