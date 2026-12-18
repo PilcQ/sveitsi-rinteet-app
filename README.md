@@ -1,6 +1,12 @@
 # Sveitsin rinteet – puhelinsovellus
 
 [![Tests](https://github.com/PilcQ/sveitsi-rinteet-app/actions/workflows/tests.yml/badge.svg)](https://github.com/PilcQ/sveitsi-rinteet-app/actions/workflows/tests.yml)
+[![Julkaisu](https://github.com/PilcQ/sveitsi-rinteet-app/actions/workflows/pages.yml/badge.svg)](https://github.com/PilcQ/sveitsi-rinteet-app/actions/workflows/pages.yml)
+[![Release](https://img.shields.io/github/v/release/PilcQ/sveitsi-rinteet-app)](https://github.com/PilcQ/sveitsi-rinteet-app/releases/latest)
+[![License](https://img.shields.io/github/license/PilcQ/sveitsi-rinteet-app)](LICENSE)
+[![Last commit](https://img.shields.io/github/last-commit/PilcQ/sveitsi-rinteet-app)](https://github.com/PilcQ/sveitsi-rinteet-app/commits/main)
+[![Issues](https://img.shields.io/github/issues/PilcQ/sveitsi-rinteet-app)](https://github.com/PilcQ/sveitsi-rinteet-app/issues)
+[![Stars](https://img.shields.io/github/stars/PilcQ/sveitsi-rinteet-app?style=flat)](https://github.com/PilcQ/sveitsi-rinteet-app/stargazers)
 [![Buy Me a Coffee](https://img.shields.io/badge/Buy%20Me%20a%20Coffee-pilcq-FFDD00?logo=buymeacoffee&logoColor=black)](https://buymeacoffee.com/pilcq)
 
 Hyvinkään Sveitsin avoimet hissit ja rinteet, aukioloajat, sää ja bussivuorot puhelimessa. Toimii iPhonessa ja
