@@ -6,7 +6,14 @@ export const BUS = {
   url: "https://www.hyvinkaanliikenne.fi/aikataulut/",
   from: "2026-08-12",
   to: "2027-05-31", // kesällä linja 8 on ollut kutsuliikennettä
-  toSlopes: ["13:45", "14:45", "15:45", "16:45"], // lähtö rautatieasemalta, hiihtokeskukselle tarvittaessa
+  // Lähtö rautatieasemalta ja arvioitu aika hiihtokeskuksella (tarvittaessa-pysäkki, ei virallista aikaa).
+  // Arvio: ajoaika 10 min, sama kuin vastasuunnassa linjan pysäkkiaikataulussa (hiihtokeskus 17:25, asema 17:35).
+  toSlopes: [
+    { time: "13:45", stop: "13:55" },
+    { time: "14:45", stop: "14:55" },
+    { time: "15:45", stop: "15:55" },
+    { time: "16:45", stop: "16:55" },
+  ],
   // Virallinen lähtöaika Sahanmäestä (viimeinen Kaupungin varikolta) ja arvioitu aika Golftien P-paikalla.
   // Pysäkkiajat: Hyvinkään Liikenteen sähköposti 18.12.2026.
   toStation: [
@@ -46,7 +53,7 @@ export function busesLeft(now) {
     timeZone: "Europe/Helsinki", year: "numeric", month: "2-digit", day: "2-digit", hour: "2-digit", minute: "2-digit", hourCycle: "h23",
   }).format(now).split(" ");
   if (!runsOn(date)) return null;
-  const toSlopes = BUS.toSlopes.filter((t) => t >= time);
+  const toSlopes = BUS.toSlopes.filter((b) => b.time >= time); // näkyy, kunnes bussi on lähtenyt asemalta
   const toStation = BUS.toStation.filter((b) => b.stop >= time); // näkyy, kunnes bussi on ollut pysäkillä
   return toSlopes.length || toStation.length ? { toSlopes, toStation } : null;
 }

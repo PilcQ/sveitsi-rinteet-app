@@ -2,13 +2,13 @@ import { expect, test } from "vitest";
 // @ts-expect-error selaimen tiedosto ilman tyyppejä
 import { busesLeft, runsOn } from "../public/bus.js";
 
-const ALL = { toSlopes: ["13:45", "14:45", "15:45", "16:45"], toStation: [{ time: "17:10", stop: "17:20" }, { time: "18:10", stop: "18:20" }, { time: "20:02", stop: "20:08" }] };
+const ALL = { toSlopes: [{ time: "13:45", stop: "13:55" }, { time: "14:45", stop: "14:55" }, { time: "15:45", stop: "15:55" }, { time: "16:45", stop: "16:55" }], toStation: [{ time: "17:10", stop: "17:20" }, { time: "18:10", stop: "18:20" }, { time: "20:02", stop: "20:08" }] };
 
 test("aamulla näkyvät kaikki päivän vuorot", () => {
   expect(busesLeft(new Date("2026-12-18T10:00:00+02:00"))).toEqual(ALL);
 });
 test("menneet vuorot jäävät pois, lähtöminuutilla vuoro näkyy vielä", () => {
-  expect(busesLeft(new Date("2026-12-18T15:45:50+02:00"))).toEqual({ toSlopes: ["15:45", "16:45"], toStation: ALL.toStation });
+  expect(busesLeft(new Date("2026-12-18T15:45:50+02:00"))).toEqual({ toSlopes: ALL.toSlopes.slice(2), toStation: ALL.toStation });
   // Paluubussi näkyy, kunnes se on ollut Golftien pysäkillä.
   expect(busesLeft(new Date("2026-12-18T17:20:30+02:00"))).toEqual({ toSlopes: [], toStation: ALL.toStation });
   expect(busesLeft(new Date("2026-12-18T17:21:00+02:00"))).toEqual({ toSlopes: [], toStation: ALL.toStation.slice(1) });
