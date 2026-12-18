@@ -73,25 +73,10 @@ $("about").textContent = T.about;
 $("message-text").textContent = T.loading;
 $("retry").textContent = T.retry;
 
-// Kortti on sama tiedosto kuin Home Assistantissa. Puhelimen kapealle näytölle yläpalkki tiivistetään,
-// ja napautettavan näköinen osoitin poistetaan, koska täällä ei avaudu lisätietoja.
+// Kortti on sama tiedosto kuin Home Assistantissa. Napautettavan näköinen osoitin poistetaan,
+// koska täällä ei avaudu lisätietoja.
 const CARD_STYLE = new CSSStyleSheet();
-CARD_STYLE.replaceSync(`
-  [data-entity] { cursor: default !important; }
-  .side { flex: 0 0 auto; }
-  @media (max-width: 430px) {
-    .header { gap: 6px; padding-left: 14px; padding-right: 12px; }
-    .title { font-size: 1.2em; gap: 6px; }
-    .weather { padding: 2px 6px; gap: 4px; }
-    .weather ha-icon { --mdc-icon-size: 22px; }
-    .weather .temp { font-size: 1.1em; }
-    .badge { font-size: 0.8em; padding: 4px 9px; }
-  }
-  @media (max-width: 350px) {
-    .title > ha-icon { display: none; }
-    .day .hh { font-size: 0.64em; }
-  }
-`);
+CARD_STYLE.replaceSync("[data-entity] { cursor: default !important; }");
 
 $("bus-title").textContent = T.bus;
 $("bus-days").textContent = T.busDays;

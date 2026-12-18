@@ -4,7 +4,9 @@ import {
   addDays, hoursFor, hoursText, HOURS_URL, parsePosts, parseSlopesPage, parseWeeklyHours, POSTS_URL, SLOPES_URL,
   type Counter, type Exceptions, type Hours, type Post, type SlopeStatus, type Weekly,
 } from "./parser";
-import { forecastUrl, parseForecast, type Weather } from "./weather";
+import {
+  currentWeather, forecastUrl, freshSnow, parseForecast, parseSnow, snowUrl, type Hour, type Snow, type Weather,
+} from "./weather";
 
 const MINUTE = 60_000;
 export const STATUS_INTERVAL = 10 * MINUTE;
@@ -23,10 +25,10 @@ export interface State {
   weekly?: Weekly;
   exceptions?: Exceptions;
   scheduleAt?: number;
-  weather?: Weather | null;
-  weatherAt?: number;
+  forecast?: Hour[];
+  snow?: Snow | null;
   /** Seuraava sallittu yritys lähteittäin. */
-  next: { status: number; schedule: number; weather: number };
+  next: { status: number; schedule: number; weather: number; snow: number };
 }
 export interface Day {
   date: string;
@@ -45,6 +47,9 @@ export interface ApiStatus {
   slopes: Counter | null;
   days: Day[];
   weather: Weather | null;
+  /** Seuraavan vuorokauden tunnit: kortti valitsee niistä avaamishetken tai kuluvan tunnin. */
+  forecast: Hour[];
+  snow: Snow | null;
 }
 
 export function localDate(now: Date): string {
@@ -85,7 +90,7 @@ async function get(fetcher: typeof fetch, url: string): Promise<Response> {
 }
 
 export function emptyState(): State {
-  return { next: { status: 0, schedule: 0, weather: 0 } };
+  return { next: { status: 0, schedule: 0, weather: 0, snow: 0 } };
 }
 
 /** Päivittää vanhentuneet osat. Virheessä edellinen tieto jää voimaan. Palauttaa, muuttuiko tila. */
@@ -127,8 +132,10 @@ export async function refresh(state: State, now: Date, fetcher: typeof fetch): P
     state.scheduleAt = t;
   });
   run("weather", WEATHER_INTERVAL, "sää", async () => {
-    state.weather = parseForecast(await (await get(fetcher, forecastUrl(now))).text(), now);
-    state.weatherAt = t;
+    state.forecast = parseForecast(await (await get(fetcher, forecastUrl(now))).text());
+  });
+  run("snow", WEATHER_INTERVAL, "lumi", async () => {
+    state.snow = parseSnow(await (await get(fetcher, snowUrl(now))).text());
   });
   await Promise.all(jobs);
   return jobs.length > 0;
@@ -143,12 +150,14 @@ export function toApi(state: State, now: Date): ApiStatus | null {
     const day = addDays(today, i);
     return toDay(day, hoursFor(day, state.weekly ?? {}, state.exceptions ?? {}, state.status!.today, headerDay));
   });
-  const fresh = state.weather && Math.abs(Date.parse(state.weather.time) - now.getTime()) < 3 * 60 * MINUTE;
+  const forecast = state.forecast ?? [];
   return {
     updated: new Date(state.statusAt).toISOString(),
     lifts: state.status.lifts,
     slopes: state.status.slopes,
     days,
-    weather: fresh ? state.weather! : null,
+    weather: currentWeather(forecast, now),
+    forecast,
+    snow: freshSnow(state.snow, now),
   };
 }

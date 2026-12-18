@@ -1,7 +1,7 @@
 import { readFileSync } from "node:fs";
 import { expect, test } from "vitest";
 import { hoursFor, hoursText, parseHoursText, parsePost, parsePosts, parseSlopesPage, parseWeeklyHours, type Hours } from "../src/parser";
-import { forecastUrl, parseForecast, sunIsUp } from "../src/weather";
+import { currentWeather, forecastUrl, freshSnow, parseForecast, parseSnow, snowUrl, sunIsUp } from "../src/weather";
 
 const load = (name: string) => readFileSync(new URL(`fixtures/${name}`, import.meta.url), "utf8");
 const SLOPES = load("rinteet.html");
@@ -61,8 +61,12 @@ test("tietolähteiden järjestys", () => {
 
 test("sää", () => {
   const now = new Date("2026-12-15T10:20:00Z");
-  expect(parseForecast(load("fmi.xml"), now)).toEqual({ time: "2026-12-15T10:00:00Z", temperature: -6.8, condition: "cloudy", description: "Pilvistä" });
-  expect(parseForecast(load("fmi.xml"), new Date("2026-12-16T10:00:00Z"))).toBeNull();
+  const hours = parseForecast(load("fmi.xml"));
+  expect(currentWeather(hours, now)).toEqual({ time: "2026-12-15T10:00:00Z", temperature: -6.8, condition: "cloudy", description: "Pilvistä" });
+  expect(currentWeather(hours, new Date("2026-12-16T10:00:00Z"))).toBeNull();
+  expect(hours[1]).toMatchObject({ feels_like: -10.6, wind: 2.8, gust: 5.7, precipitation_probability: 12.4 });
+  expect(hours).toHaveLength(4);
+  expect(() => parseForecast("<ExceptionReport/>")).toThrow();
   expect(forecastUrl(now)).toContain("starttime=2026-12-15T10%3A00%3A00Z");
 });
 
@@ -72,4 +76,14 @@ test("aurinko Hyvinkäällä", () => {
   expect(sunIsUp(new Date("2026-12-21T07:45:00Z"))).toBe(true);
   expect(sunIsUp(new Date("2026-12-21T13:00:00Z"))).toBe(true);
   expect(sunIsUp(new Date("2026-12-21T13:30:00Z"))).toBe(false);
+});
+
+test("luonnonlumi", () => {
+  const snow = parseSnow(load("fmi.xml"))!; // klo 10 arvo puuttuu vielä
+  expect(snow).toEqual({ time: "2026-12-15T09:00:00Z", depth: 8, station: "Hyvinkää Hyvinkäänkylä" });
+  expect(parseSnow(load("fmi.xml").replace(">8.0<", ">-1.0<"))!.depth).toBe(0); // lumeton maa
+  expect(parseSnow(load("fmi.xml").replaceAll("snow_aws", "muu"))).toBeNull();
+  expect(freshSnow(snow, new Date("2026-12-15T15:00:00Z"))).toEqual(snow);
+  expect(freshSnow(snow, new Date("2026-12-15T15:01:00Z"))).toBeNull();
+  expect(snowUrl(new Date("2026-12-15T10:20:00Z"))).toContain("starttime=2026-12-15T04%3A00%3A00Z");
 });

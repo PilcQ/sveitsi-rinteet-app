@@ -73,7 +73,7 @@ Kun kortti päivittyy integraatiossa, kopioi uusi `sveitsi-rinteet-card.js` kans
 ## Tietolähteet
 
 - Rinteet ja aukiolot: [sveitsinhiihtokeskus.fi](https://sveitsinhiihtokeskus.fi/rinteet/)
-- Sää: Ilmatieteen laitos, avoin data ([CC BY 4.0](https://creativecommons.org/licenses/by/4.0/))
+- Sää rinteillä (ennuste) ja luonnonlumi Hyvinkäänkylän sääasemalla (mittaus): Ilmatieteen laitos, avoin data ([CC BY 4.0](https://creativecommons.org/licenses/by/4.0/))
 - Bussit: [Hyvinkään Liikenne](https://www.hyvinkaanliikenne.fi/aikataulut/)
 - Kuvakkeet: Material Design Icons (Apache License 2.0)
 

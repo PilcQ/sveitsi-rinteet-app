@@ -2,6 +2,7 @@
 
 /** Tätä vanhempia hissi- ja rinnemääriä ei näytetä enää nykytilanteena. */
 export const MAX_AGE = 3 * 60 * 60 * 1000;
+const MAX_SNOW_AGE = 6 * 60 * 60 * 1000;
 
 export function localDate(now) {
   return new Intl.DateTimeFormat("sv-SE", { timeZone: "Europe/Helsinki", dateStyle: "short" }).format(now);
@@ -37,8 +38,11 @@ export function toStates(data, now = new Date()) {
   if (data.weather && Math.abs(now - Date.parse(data.weather.time)) < MAX_AGE) {
     const w = data.weather;
     put("sensor.sveitsi_lampotila", String(w.temperature), {
-      condition: w.condition, description: w.description, unit_of_measurement: "°C",
+      condition: w.condition, description: w.description, unit_of_measurement: "°C", forecast: data.forecast ?? [],
     });
+  }
+  if (data.snow && now - Date.parse(data.snow.time) <= MAX_SNOW_AGE) {
+    put("sensor.sveitsi_luonnonlumi", String(data.snow.depth), { unit_of_measurement: "cm", station: data.snow.station });
   }
   return states;
 }

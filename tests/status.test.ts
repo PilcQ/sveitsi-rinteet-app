@@ -40,13 +40,13 @@ test("koko vastaus", async () => {
 test("lähteitä haetaan harvoin", async () => {
   const { calls, at } = setup();
   await at("2026-12-18T10:00:00Z");
-  expect(calls).toHaveLength(4);
-  await at("2026-12-18T10:09:00Z");
-  expect(calls).toHaveLength(4);
-  await at("2026-12-18T10:11:00Z");
   expect(calls).toHaveLength(5);
+  await at("2026-12-18T10:09:00Z");
+  expect(calls).toHaveLength(5);
+  await at("2026-12-18T10:11:00Z");
+  expect(calls).toHaveLength(6);
   await at("2026-12-18T11:01:00Z");
-  expect(calls).toHaveLength(9);
+  expect(calls).toHaveLength(11);
 });
 
 test("häiriössä näytetään edellinen tieto ja sen aika", async () => {
@@ -89,4 +89,14 @@ test("kortin tilat", async () => {
   expect(next["sensor.sveitsi_aukiolo_tanaan"].attributes.date).toBe("2026-12-19");
   expect(next["sensor.sveitsi_hissit"].state).toBe("unavailable");
   expect(toStates(body, new Date("2027-02-01T09:00:00Z"))["sensor.sveitsi_aukiolo_tanaan"].state).toBe("unknown");
+});
+
+test("ennuste ja lumi kortille", async () => {
+  const now = new Date("2026-12-15T10:10:00Z");
+  const { body } = await setup().at(now.toISOString());
+  expect(body.forecast).toHaveLength(4);
+  const states = toStates(body, now);
+  expect(states["sensor.sveitsi_lampotila"].attributes.forecast[1].gust).toBe(5.7);
+  expect(states["sensor.sveitsi_luonnonlumi"]).toMatchObject({ state: "8", attributes: { station: "Hyvinkää Hyvinkäänkylä" } });
+  expect(toStates(body, new Date("2026-12-15T16:00:00Z"))["sensor.sveitsi_luonnonlumi"]).toBeUndefined();
 });
