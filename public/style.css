@@ -63,3 +63,6 @@ button {
 button:focus-visible { outline: 3px solid var(--primary-color); outline-offset: 2px; }
 #install-close { min-width: 44px; padding: 0; background: none; color: var(--secondary-text-color); font-size: 1.5rem; }
 #about { margin: 16px 6px 0; font-size: 0.78rem; color: var(--secondary-text-color); }
+#maker { display: flex; align-items: center; justify-content: center; width: fit-content; min-height: 44px; margin: 8px auto 0; padding: 0 10px; border-radius: 10px; }
+#maker:focus-visible { outline: 3px solid var(--primary-color); outline-offset: 2px; }
+#maker img { display: block; height: 30px; width: auto; }
