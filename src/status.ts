@@ -1,8 +1,8 @@
 /** Hakee ja yhdistää tiedot. Sama tila palvelee kaikkia käyttäjiä, joten lähteitä haetaan harvoin. */
 
 import {
-  addDays, hoursFor, hoursText, HOURS_URL, parsePosts, parseSlopesPage, parseWeeklyHours, POSTS_URL, SLOPES_URL,
-  type Counter, type Exceptions, type Hours, type Post, type SlopeStatus, type Weekly,
+  addDays, hoursFor, hoursText, HOURS_URL, latestNews, parsePosts, parseSlopesPage, parseWeeklyHours, POSTS_URL, SLOPES_URL,
+  type Counter, type Exceptions, type Hours, type News, type Post, type SlopeStatus, type Weekly,
 } from "./parser";
 import {
   currentWeather, forecastUrl, freshSnow, parseForecast, parseSnow, snowUrl, type Hour, type Snow, type Weather,
@@ -17,6 +17,7 @@ const RETRY_INTERVAL = 3 * MINUTE;
 const USER_AGENT = "SveitsiRinteetApp/1.0 (+https://github.com/PilcQ/sveitsi-rinteet-app)";
 const TIME_ZONE = "Europe/Helsinki";
 const DAYS = 9;
+const NEWS_DAYS = 45;
 
 /** Hakujen välillä säilytettävä tila. */
 export interface State {
@@ -25,6 +26,7 @@ export interface State {
   weekly?: Weekly;
   exceptions?: Exceptions;
   scheduleAt?: number;
+  news?: News | null;
   forecast?: Hour[];
   snow?: Snow | null;
   /** Seuraava sallittu yritys lähteittäin. */
@@ -46,6 +48,8 @@ export interface ApiStatus {
   lifts: Counter | null;
   slopes: Counter | null;
   days: Day[];
+  /** Hiihtokeskuksen uusin tiedote, enintään NEWS_DAYS vanha. */
+  news: News | null;
   weather: Weather | null;
   /** Seuraavan vuorokauden tunnit: kortti valitsee niistä avaamishetken tai kuluvan tunnin. */
   forecast: Hour[];
@@ -119,13 +123,14 @@ export async function refresh(state: State, now: Date, fetcher: typeof fetch): P
       get(fetcher, POSTS_URL).then(async (r) => {
         const data: unknown = await r.json();
         if (!Array.isArray(data)) throw new Error("Tiedotteiden vastaus ei ollut lista");
-        return parsePosts(data as Post[]);
+        return { exceptions: parsePosts(data as Post[]), news: latestNews(data as Post[]) };
       }),
     ]);
     if (weekly.status === "fulfilled") state.weekly = weekly.value;
     if (posts.status === "fulfilled") {
       const today = localDate(now);
-      state.exceptions = Object.fromEntries(Object.entries(posts.value).filter(([day]) => day >= today));
+      state.exceptions = Object.fromEntries(Object.entries(posts.value.exceptions).filter(([day]) => day >= today));
+      state.news = posts.value.news;
     }
     if (weekly.status === "rejected") throw weekly.reason;
     if (posts.status === "rejected") throw posts.reason;
@@ -156,6 +161,7 @@ export function toApi(state: State, now: Date): ApiStatus | null {
     lifts: state.status.lifts,
     slopes: state.status.slopes,
     days,
+    news: state.news && state.news.date >= addDays(today, -NEWS_DAYS) ? state.news : null,
     weather: currentWeather(forecast, now),
     forecast,
     snow: freshSnow(state.snow, now),

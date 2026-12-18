@@ -34,6 +34,7 @@ test("koko vastaus", async () => {
   expect(body.days[0]).toMatchObject({ date: "2026-12-18", hours: "16–20", open: true, opens: "2026-12-18T14:00:00.000Z", closes: "2026-12-18T18:00:00.000Z" });
   expect(body.days[6]).toMatchObject({ date: "2026-12-24", hours: "Suljettu", open: false, note: "Jouluaatto", source: "poikkeus" });
   expect(body.days).toHaveLength(9);
+  expect(body.news!.title).toBe("Joulunajan aukiolot");
   expect(body.weather).toBeNull(); // testiaineiston ennuste on vanha
 });
 
@@ -99,4 +100,9 @@ test("ennuste ja lumi kortille", async () => {
   expect(states["sensor.sveitsi_lampotila"].attributes.forecast[1].gust).toBe(5.7);
   expect(states["sensor.sveitsi_luonnonlumi"]).toMatchObject({ state: "8", attributes: { station: "Hyvinkää Hyvinkäänkylä" } });
   expect(toStates(body, new Date("2026-12-15T16:00:00Z"))["sensor.sveitsi_luonnonlumi"]).toBeUndefined();
+});
+
+test("vanhaa tiedotetta ei näytetä", async () => {
+  expect((await setup().at("2027-01-24T10:00:00Z")).body.news).not.toBeNull();
+  expect((await setup().at("2027-01-25T10:00:00Z")).body.news).toBeNull();
 });
