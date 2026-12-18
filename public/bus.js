@@ -7,7 +7,13 @@ export const BUS = {
   from: "2026-08-12",
   to: "2027-05-31", // kesällä linja 8 on ollut kutsuliikennettä
   toSlopes: ["13:45", "14:45", "15:45", "16:45"], // lähtö rautatieasemalta, hiihtokeskukselle tarvittaessa
-  toStation: ["17:10", "18:10", "20:02"], // lähtö Sahanmäestä, viimeinen Kaupungin varikolta
+  // Virallinen lähtöaika Sahanmäestä (viimeinen Kaupungin varikolta) ja arvioitu aika Golftien P-paikalla.
+  // Pysäkkiajat: Hyvinkään Liikenteen sähköposti 18.12.2026.
+  toStation: [
+    { time: "17:10", stop: "17:20" },
+    { time: "18:10", stop: "18:20" },
+    { time: "20:02", stop: "20:08" },
+  ],
 };
 
 const iso = (d) => d.toISOString().slice(0, 10);
@@ -40,8 +46,7 @@ export function busesLeft(now) {
     timeZone: "Europe/Helsinki", year: "numeric", month: "2-digit", day: "2-digit", hour: "2-digit", minute: "2-digit", hourCycle: "h23",
   }).format(now).split(" ");
   if (!runsOn(date)) return null;
-  const left = (times) => times.filter((t) => t >= time);
-  const toSlopes = left(BUS.toSlopes);
-  const toStation = left(BUS.toStation);
+  const toSlopes = BUS.toSlopes.filter((t) => t >= time);
+  const toStation = BUS.toStation.filter((b) => b.stop >= time); // näkyy, kunnes bussi on ollut pysäkillä
   return toSlopes.length || toStation.length ? { toSlopes, toStation } : null;
 }

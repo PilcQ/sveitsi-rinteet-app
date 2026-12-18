@@ -51,7 +51,7 @@ GitHub Pagesiin. Lähteitä haetaan siis yhteisesti kaikille käyttäjille.
 - Jos lähde ei vastaa, näkyy edellinen tieto ja sen ikä. Yli 3 tuntia vanhoja hissimääriä ei näytetä.
 - Ilman verkkoyhteyttä näkyy viimeksi haettu tilanne.
 - Ajankohtaista-rivi näyttää hiihtokeskuksen uusimman tiedotteen otsikon ja linkin siihen (enintään 45 päivää vanha).
-- Bussirivi näyttää linjan 8 jäljellä olevat vuorot samalta päivältä. Se on piilossa viikonloppuisin, pyhinä ja viimeisen
+- Bussirivi näyttää linjan 8 jäljellä olevat vuorot samalta päivältä ja arvion, milloin paluubussi on Golftien pysäkillä. Se on piilossa viikonloppuisin, pyhinä ja viimeisen
   vuoron jälkeen. Ajat ja voimassaolo ovat tiedostossa `public/bus.js`: päivitä ne, kun aikataulu vaihtuu.
 - Ei kirjautumista, evästeitä eikä seurantaa.
 - GitHub voi myöhästyttää ajastettuja hakuja. Ajastus myös pysähtyy, jos repossa ei tapahdu mitään

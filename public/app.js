@@ -45,7 +45,8 @@ const T = fi
       busSlopes: "Rautatieasema → hiihtokeskus",
       busSlopesNote: "Kerro kuljettajalle, että jäät hiihtokeskukselle.",
       busStation: "Hiihtokeskus → rautatieasema",
-      busStationNote: "Golftien pysäkki. Ajat ovat linjan lähtöaikoja: bussi on pysäkillä hieman myöhemmin.",
+      busStationNote: "Pysäkki: Golftien P-paikka. Ole paikalla muutamaa minuuttia aiemmin.",
+      busAtStop: "pysäkillä ~{t}",
       busLink: "Aikataulut: Hyvinkään Liikenne",
       about: "Epävirallinen sovellus. Sää: Ilmatieteen laitos, avoin data (CC BY 4.0).",
     }
@@ -64,7 +65,8 @@ const T = fi
       busSlopes: "Railway station → ski centre",
       busSlopesNote: "Tell the driver you are going to the ski centre.",
       busStation: "Ski centre → railway station",
-      busStationNote: "Golftie stop. Times are when the bus starts its route: it reaches the stop a little later.",
+      busStationNote: "Stop: Golftie car park. Be there a few minutes early.",
+      busAtStop: "at stop ~{t}",
       busLink: "Timetables: Hyvinkään Liikenne",
       about: "Unofficial app. Weather: Finnish Meteorological Institute, open data (CC BY 4.0).",
     };
@@ -99,7 +101,13 @@ function drawBus() {
     box.querySelector("p").textContent = note;
     box.querySelector("ul").replaceChildren(...times.map((t) => {
       const li = document.createElement("li");
-      li.textContent = fi ? t.replace(":", ".") : t;
+      const clock = (s) => (fi ? s.replace(":", ".") : s);
+      li.textContent = clock(t.time ?? t);
+      if (t.stop) {
+        const stop = document.createElement("small");
+        stop.textContent = T.busAtStop.replace("{t}", clock(t.stop));
+        li.append(stop);
+      }
       return li;
     }));
   }
