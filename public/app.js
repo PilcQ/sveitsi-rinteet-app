@@ -1,5 +1,6 @@
 import { ICONS } from "./icons.js";
 import { toStates } from "./state.js";
+import { BUS, busesLeft } from "./bus.js";
 
 // Home Assistantin peruselementit, joita kortti käyttää.
 customElements.define(
@@ -38,6 +39,13 @@ const T = fi
       installButton: "Asenna",
       ios: "Avaa Jaa-valikko ja valitse Lisää Koti-valikkoon.",
       close: "Sulje",
+      bus: `Bussit · Linja ${BUS.line}`,
+      busDays: "Ma–pe",
+      busSlopes: "Rautatieasema → hiihtokeskus",
+      busSlopesNote: "Kerro kuljettajalle, että jäät hiihtokeskukselle.",
+      busStation: "Hiihtokeskus → rautatieasema",
+      busStationNote: "Golftien pysäkki. Ajat ovat linjan lähtöaikoja: bussi on pysäkillä hieman myöhemmin.",
+      busLink: "Aikataulut: Hyvinkään Liikenne",
       about: "Epävirallinen sovellus. Sää: Ilmatieteen laitos, avoin data (CC BY 4.0).",
     }
   : {
@@ -49,6 +57,13 @@ const T = fi
       installButton: "Install",
       ios: "Open the Share menu and choose Add to Home Screen.",
       close: "Close",
+      bus: `Buses · Line ${BUS.line}`,
+      busDays: "Mon–Fri",
+      busSlopes: "Railway station → ski centre",
+      busSlopesNote: "Tell the driver you are going to the ski centre.",
+      busStation: "Ski centre → railway station",
+      busStationNote: "Golftie stop. Times are when the bus starts its route: it reaches the stop a little later.",
+      busLink: "Timetables: Hyvinkään Liikenne",
       about: "Unofficial app. Weather: Finnish Meteorological Institute, open data (CC BY 4.0).",
     };
 
@@ -78,11 +93,37 @@ CARD_STYLE.replaceSync(`
   }
 `);
 
+$("bus-title").textContent = T.bus;
+$("bus-days").textContent = T.busDays;
+$("bus-link").textContent = T.busLink;
+$("bus-link").href = BUS.url;
+
+function drawBus() {
+  const buses = busesLeft(new Date());
+  $("bus").hidden = !buses;
+  for (const [id, times, title, note] of [
+    ["bus-slopes", buses?.toSlopes, T.busSlopes, T.busSlopesNote],
+    ["bus-station", buses?.toStation, T.busStation, T.busStationNote],
+  ]) {
+    const box = $(id);
+    box.hidden = !times?.length;
+    if (box.hidden) continue;
+    box.querySelector("h3").textContent = title;
+    box.querySelector("p").textContent = note;
+    box.querySelector("ul").replaceChildren(...times.map((t) => {
+      const li = document.createElement("li");
+      li.textContent = fi ? t.replace(":", ".") : t;
+      return li;
+    }));
+  }
+}
+
 let card;
 let data;
 let loadedAt = 0;
 
 function draw() {
+  drawBus();
   if (!data) return;
   if (!card) {
     card = document.createElement("sveitsi-rinteet-card");
@@ -166,4 +207,5 @@ const ios = /iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.platform 
 if (ios) offerInstall(T.ios, null);
 
 if ("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js").catch(console.warn);
+drawBus();
 load();

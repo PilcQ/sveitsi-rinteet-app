@@ -18,6 +18,15 @@
   <main>
     <div id="message" role="status"><span id="message-text"></span><button id="retry" type="button" hidden></button></div>
     <div id="card"></div>
+    <section id="bus" aria-labelledby="bus-title" hidden>
+      <div class="bus-head">
+        <span class="bus-icon"><ha-icon icon="mdi:bus"></ha-icon></span>
+        <h2 id="bus-title"></h2><span id="bus-days"></span>
+      </div>
+      <div id="bus-slopes"><h3></h3><ul></ul><p></p></div>
+      <div id="bus-station"><h3></h3><ul></ul><p></p></div>
+      <a id="bus-link" target="_blank" rel="noopener"></a>
+    </section>
     <section id="install" hidden>
       <div><strong id="install-title"></strong><span id="install-text"></span></div>
       <button id="install-button" type="button"></button>

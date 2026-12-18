@@ -1,0 +1,47 @@
+// Hyvinkään paikallisliikenteen linja 8: hiihtokeskuksen (Golftien pysäkin) kautta ajavat vuorot.
+// Lähde: Hyvinkään Liikenteen talviaikataulut 12.8.2026 alkaen, s. 22. Päivitä ajat ja voimassaolo,
+// kun aikataulu vaihtuu: https://www.hyvinkaanliikenne.fi/aikataulut/
+export const BUS = {
+  line: "8",
+  url: "https://www.hyvinkaanliikenne.fi/aikataulut/",
+  from: "2026-08-12",
+  to: "2027-05-31", // kesällä linja 8 on ollut kutsuliikennettä
+  toSlopes: ["13:45", "14:45", "15:45", "16:45"], // lähtö rautatieasemalta, hiihtokeskukselle tarvittaessa
+  toStation: ["17:10", "18:10", "20:02"], // lähtö Sahanmäestä, viimeinen Kaupungin varikolta
+};
+
+const iso = (d) => d.toISOString().slice(0, 10);
+
+/** Pääsiäispäivä (gregoriaaninen kalenteri). */
+function easter(y) {
+  const a = y % 19, b = Math.floor(y / 100), c = y % 100;
+  const h = (19 * a + b - Math.floor(b / 4) - Math.floor((b - Math.floor((b + 8) / 25) + 1) / 3) + 15) % 30;
+  const l = (32 + 2 * (b % 4) + 2 * Math.floor(c / 4) - h - (c % 4)) % 7;
+  const m = Math.floor((a + 11 * h + 22 * l) / 451);
+  const n = h + l - 7 * m + 114;
+  return new Date(Date.UTC(y, Math.floor(n / 31) - 1, (n % 31) + 1));
+}
+
+/** Pyhät ja aatot, jolloin ajetaan lauantai- tai sunnuntaivuorot tai ei lainkaan: linja 8 ei silloin kulje. */
+function isHoliday(date) {
+  if (["01-01", "01-06", "05-01", "12-06", "12-24", "12-25", "12-26"].includes(date.slice(5))) return true;
+  const day = easter(Number(date.slice(0, 4)));
+  return [-2, 1, 39].some((n) => iso(new Date(day.getTime() + n * 86_400_000)) === date); // pitkäperjantai, 2. pääsiäispäivä, helatorstai
+}
+
+export function runsOn(date) {
+  const weekday = new Date(`${date}T12:00:00Z`).getUTCDay();
+  return weekday >= 1 && weekday <= 5 && date >= BUS.from && date <= BUS.to && !isHoliday(date);
+}
+
+/** Tämän päivän jäljellä olevat vuorot Suomen aikaa, tai null, kun niitä ei ole. */
+export function busesLeft(now) {
+  const [date, time] = new Intl.DateTimeFormat("sv-SE", {
+    timeZone: "Europe/Helsinki", year: "numeric", month: "2-digit", day: "2-digit", hour: "2-digit", minute: "2-digit", hourCycle: "h23",
+  }).format(now).split(" ");
+  if (!runsOn(date)) return null;
+  const left = (times) => times.filter((t) => t >= time);
+  const toSlopes = left(BUS.toSlopes);
+  const toStation = left(BUS.toStation);
+  return toSlopes.length || toStation.length ? { toSlopes, toStation } : null;
+}

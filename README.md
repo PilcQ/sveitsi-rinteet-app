@@ -40,6 +40,8 @@ GitHub Pagesiin. Lähteitä haetaan siis yhteisesti kaikille käyttäjille.
 
 - Jos lähde ei vastaa, näkyy edellinen tieto ja sen ikä. Yli 3 tuntia vanhoja hissimääriä ei näytetä.
 - Ilman verkkoyhteyttä näkyy viimeksi haettu tilanne.
+- Bussirivi näyttää linjan 8 jäljellä olevat vuorot samalta päivältä. Se on piilossa viikonloppuisin, pyhinä ja viimeisen
+  vuoron jälkeen. Ajat ja voimassaolo ovat tiedostossa `public/bus.js`: päivitä ne, kun aikataulu vaihtuu.
 - Ei kirjautumista, evästeitä eikä seurantaa.
 - GitHub voi myöhästyttää ajastettuja hakuja. Ajastus myös pysähtyy, jos repossa ei tapahdu mitään
   60 päivään: käynnistä se silloin uudelleen **Actions**-välilehdeltä.
@@ -68,6 +70,7 @@ Kun kortti päivittyy integraatiossa, kopioi uusi `sveitsi-rinteet-card.js` kans
 
 - Rinteet ja aukiolot: [sveitsinhiihtokeskus.fi](https://sveitsinhiihtokeskus.fi/rinteet/)
 - Sää: Ilmatieteen laitos, avoin data ([CC BY 4.0](https://creativecommons.org/licenses/by/4.0/))
+- Bussit: [Hyvinkään Liikenne](https://www.hyvinkaanliikenne.fi/aikataulut/)
 - Kuvakkeet: Material Design Icons (Apache License 2.0)
 
 ## Tue kehitystä / Support

@@ -1,6 +1,6 @@
 // Verkko ensin, muisti varalla: sovellus aukeaa ilman yhteyttäkin, mutta päivitykset näkyvät heti.
-const CACHE = "sveitsi-v2";
-const SHELL = ["./", "style.css", "app.js", "state.js", "icons.js", "sveitsi-rinteet-card.js", "manifest.webmanifest", "icon-192.png", "made-by-pilcq.svg", "made-by-pilcq-dark.svg"];
+const CACHE = "sveitsi-v3";
+const SHELL = ["./", "style.css", "app.js", "state.js", "bus.js", "icons.js", "sveitsi-rinteet-card.js", "manifest.webmanifest", "icon-192.png", "made-by-pilcq.svg", "made-by-pilcq-dark.svg"];
 const TIMEOUT = 8000;
 
 self.addEventListener("install", (e) => {

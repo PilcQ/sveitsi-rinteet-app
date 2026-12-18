@@ -62,6 +62,18 @@ button {
 }
 button:focus-visible { outline: 3px solid var(--primary-color); outline-offset: 2px; }
 #install-close { min-width: 44px; padding: 0; background: none; color: var(--secondary-text-color); font-size: 1.5rem; }
+#bus { margin-top: 12px; padding: 14px 16px 6px; border-radius: 16px; background: var(--card-background-color); box-shadow: var(--card-shadow); }
+.bus-head { display: flex; align-items: center; gap: 10px; }
+.bus-icon { display: grid; place-items: center; width: 40px; height: 40px; margin-right: 4px; border-radius: 50%; background: color-mix(in srgb, var(--primary-color) 15%, transparent); color: var(--primary-color); }
+.bus-icon ha-icon, .bus-icon svg { display: block; }
+#bus h2 { margin: 0; font-size: 1.05rem; font-weight: 600; }
+#bus-days { color: var(--secondary-text-color); }
+#bus h3 { margin: 12px 0 0; font-size: 0.9rem; font-weight: 600; }
+#bus ul { display: flex; flex-wrap: wrap; gap: 6px; margin: 6px 0 0; padding: 0; list-style: none; }
+#bus li { padding: 4px 10px; border: 1px solid var(--divider-color); border-radius: 8px; background: var(--secondary-background-color); font-size: 0.95rem; font-variant-numeric: tabular-nums; }
+#bus li:first-child { border-color: var(--primary-color); font-weight: 700; }
+#bus p { margin: 6px 0 0; font-size: 0.78rem; color: var(--secondary-text-color); }
+#bus-link { display: inline-flex; align-items: center; min-height: 44px; font-size: 0.85rem; color: var(--primary-color); }
 #about { margin: 16px 6px 0; font-size: 0.78rem; color: var(--secondary-text-color); }
 #maker { display: flex; align-items: center; justify-content: center; width: fit-content; min-height: 44px; margin: 8px auto 0; padding: 0 10px; border-radius: 10px; }
 #maker:focus-visible { outline: 3px solid var(--primary-color); outline-offset: 2px; }
