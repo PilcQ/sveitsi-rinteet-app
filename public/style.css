@@ -90,10 +90,8 @@ button:focus-visible { outline: 3px solid var(--primary-color); outline-offset: 
 #signature { display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; margin: 8px 6px 0; }
 #maker, #coffee { display: flex; align-items: center; min-height: 44px; border-radius: 10px; }
 #maker { grid-column: 2; }
-#coffee, #share-small { display: flex; align-items: center; justify-content: center; width: 44px; height: 44px; padding: 0; border: 0; border-radius: 50%; background: #fff; box-shadow: var(--card-shadow); }
+#coffee, #kulppa { display: flex; align-items: center; justify-content: center; width: 44px; height: 44px; border-radius: 50%; background: #fff; box-shadow: var(--card-shadow); }
 #coffee { justify-self: end; }
-#share-small { color: #1565c0; cursor: pointer; }
-#share-small ha-icon { display: flex; --mdc-icon-size: 22px; }
-#coffee img { display: block; }
-#maker:focus-visible, #coffee:focus-visible { outline: 3px solid var(--primary-color); outline-offset: 2px; }
+#coffee img, #kulppa img { display: block; }
+#maker:focus-visible, #coffee:focus-visible, #kulppa:focus-visible { outline: 3px solid var(--primary-color); outline-offset: 2px; }
 #maker img { display: block; height: 30px; width: auto; }
