@@ -6,7 +6,7 @@
 Hyvinkään Sveitsin avoimet hissit ja rinteet, aukioloajat ja sää puhelimessa. Toimii iPhonessa ja
 Androidissa ilman sovelluskauppaa: avaa osoite ja lisää se aloitusnäytölle.
 
-> Epävirallinen sovellus. Sveitsin hiihtokeskus ei ole tehnyt tai hyväksynyt sitä.
+> Epävirallinen sovellus. Sveitsin hiihtokeskus ei ole tehnyt tätä.
 
 Näkymä on sama kuin Home Assistant -integraatiossa
 [ha-sveitsi-rinteet](https://github.com/PilcQ/ha-sveitsi-rinteet), jota tämä ei tarvitse.
