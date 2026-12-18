@@ -5,8 +5,8 @@ on:
     branches: [main]
   workflow_dispatch:
   schedule:
-    # Puolen tunnin välein. GitHub voi myöhästyttää ajoja tai jättää niitä väliin.
-    - cron: "13,43 * * * *"
+    # Vartin välein. GitHub voi myöhästyttää ajoja tai jättää niitä väliin.
+    - cron: "7,22,37,52 * * * *"
 permissions:
   contents: read
   pages: write

@@ -29,7 +29,7 @@ Näkymä on sama kuin Home Assistant -integraatiossa
 
 ## Miten se toimii
 
-GitHub Actions (`.github/workflows/pages.yml`) hakee tiedot puolen tunnin välein ja julkaisee sovelluksen
+GitHub Actions (`.github/workflows/pages.yml`) hakee tiedot 15 minuutin välein ja julkaisee sovelluksen
 GitHub Pagesiin. Lähteitä haetaan siis yhteisesti kaikille käyttäjille.
 
 | Osa | Tehtävä |
