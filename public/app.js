@@ -46,6 +46,7 @@ const T = fi
       busSlopesNote: "Kerro kuljettajalle, että jäät hiihtokeskukselle.",
       busStation: "Hiihtokeskus → rautatieasema",
       busStationNote: "Pysäkki: Golftien P-paikka. Ole paikalla muutamaa minuuttia aiemmin.",
+      busArrives: "perillä ~{t}",
       busAtStop: "pysäkillä ~{t}",
       busLink: "Aikataulut: Hyvinkään Liikenne",
       about: "Epävirallinen sovellus. Sää: Ilmatieteen laitos, avoin data (CC BY 4.0).",
@@ -66,6 +67,7 @@ const T = fi
       busSlopesNote: "Tell the driver you are going to the ski centre.",
       busStation: "Ski centre → railway station",
       busStationNote: "Stop: Golftie car park. Be there a few minutes early.",
+      busArrives: "arrives ~{t}",
       busAtStop: "at stop ~{t}",
       busLink: "Timetables: Hyvinkään Liikenne",
       about: "Unofficial app. Weather: Finnish Meteorological Institute, open data (CC BY 4.0).",
@@ -90,9 +92,9 @@ $("bus-link").href = BUS.url;
 function drawBus() {
   const buses = busesLeft(new Date());
   $("bus").hidden = !buses;
-  for (const [id, times, title, note] of [
-    ["bus-slopes", buses?.toSlopes, T.busSlopes, T.busSlopesNote],
-    ["bus-station", buses?.toStation, T.busStation, T.busStationNote],
+  for (const [id, times, title, note, estimate] of [
+    ["bus-slopes", buses?.toSlopes, T.busSlopes, T.busSlopesNote, T.busArrives],
+    ["bus-station", buses?.toStation, T.busStation, T.busStationNote, T.busAtStop],
   ]) {
     const box = $(id);
     box.hidden = !times?.length;
@@ -102,12 +104,10 @@ function drawBus() {
     box.querySelector("ul").replaceChildren(...times.map((t) => {
       const li = document.createElement("li");
       const clock = (s) => (fi ? s.replace(":", ".") : s);
-      li.textContent = clock(t.time ?? t);
-      if (t.stop) {
-        const stop = document.createElement("small");
-        stop.textContent = T.busAtStop.replace("{t}", clock(t.stop));
-        li.append(stop);
-      }
+      li.textContent = clock(t.time);
+      const stop = document.createElement("small");
+      stop.textContent = estimate.replace("{t}", clock(t.stop));
+      li.append(stop);
       return li;
     }));
   }
