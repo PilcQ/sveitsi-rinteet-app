@@ -111,7 +111,7 @@ async function share() {
     if (err.name !== "AbortError") console.warn(err); // käyttäjä sulki jakovalikon
   }
 }
-// Jakaminen näkyy vain kosketusnäytöllä: puhelimessa ja tabletissa, ei tietokoneen selaimessa.
+// Jakaminen ja aloitusnäytölle lisääminen näkyvät vain kosketusnäytöllä: puhelimessa ja tabletissa, ei tietokoneen selaimessa.
 const touch = matchMedia("(pointer: coarse)").matches;
 for (const id of ["share", "share-small"]) {
   $(id).hidden = !touch;
@@ -217,7 +217,7 @@ const store = {
 };
 const installed = matchMedia("(display-mode: standalone)").matches || navigator.standalone === true;
 function offerInstall(text, prompt) {
-  if (installed || store.get("sveitsi-install-closed")) return;
+  if (!touch || installed || store.get("sveitsi-install-closed")) return;
   $("install-title").textContent = T.install;
   $("install-text").textContent = text;
   $("install-close").setAttribute("aria-label", T.close);
