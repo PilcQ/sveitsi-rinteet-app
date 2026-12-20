@@ -96,6 +96,10 @@ test("ennuste ja lumi kortille", async () => {
   const now = new Date("2026-12-15T10:10:00Z");
   const { body } = await setup().at(now.toISOString());
   expect(body.forecast).toHaveLength(4);
+  // Viikkonäkymän päiväennuste: fixturessa on ennustetta vain tälle päivälle.
+  expect(body.days[0].weather).toMatchObject({ condition: "cloudy" });
+  expect(body.days.slice(1, 7).every((d) => d.weather === null)).toBe(true);
+  expect(toStates(body, now)["sensor.sveitsi_aukiolo_tanaan"].attributes.week[0].weather.condition).toBe("cloudy");
   const states = toStates(body, now);
   expect(states["sensor.sveitsi_lampotila"].attributes.forecast[1].gust).toBe(5.7);
   expect(states["sensor.sveitsi_luonnonlumi"]).toMatchObject({ state: "8", attributes: { station: "Hyvinkää Hyvinkäänkylä" } });

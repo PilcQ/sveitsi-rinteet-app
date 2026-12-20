@@ -1,7 +1,7 @@
 import { readFileSync } from "node:fs";
 import { expect, test } from "vitest";
 import { hoursFor, hoursText, parseHoursText, parsePost, parsePosts, parseSlopesPage, parseWeeklyHours, type Hours, latestNews } from "../src/parser";
-import { currentWeather, forecastUrl, freshSnow, parseForecast, parseSnow, snowUrl, sunIsUp } from "../src/weather";
+import { currentWeather, daySummary, forecastUrl, freshSnow, parseForecast, parseSnow, snowUrl, sunIsUp } from "../src/weather";
 
 const load = (name: string) => readFileSync(new URL(`fixtures/${name}`, import.meta.url), "utf8");
 const SLOPES = load("rinteet.html");
@@ -68,6 +68,27 @@ test("sää", () => {
   expect(hours).toHaveLength(4);
   expect(() => parseForecast("<ExceptionReport/>")).toThrow();
   expect(forecastUrl(now)).toContain("starttime=2026-12-15T10%3A00%3A00Z");
+  expect(forecastUrl(now)).toContain("endtime=2026-12-23T10%3A00%3A00Z"); // 8 vrk viikkonäkymää varten
+});
+
+test("päivän sää", () => {
+  const start = Date.parse("2026-12-20T08:00:00Z");
+  const day = (symbols: number[], temps: number[]) =>
+    symbols.map((symbol, i) => ({
+      time: new Date(start + i * 3_600_000).toISOString().replace(".000", ""), temperature: temps[i]!, symbol,
+      feels_like: null, wind: null, gust: null, precipitation_probability: null,
+    }));
+  const end = start + 8 * 3_600_000;
+  // Yleisin symboli voittaa, kun sadetta on vähän.
+  expect(daySummary(day([3, 3, 3, 3, 3, 3, 3, 51], [-2, -1, 0, 1, 2, 1, 0, -1]), start, end)).toEqual({
+    condition: "cloudy", description: "Pilvistä", symbol: 3, temperature: 0, temp_min: -2, temp_max: 2,
+  });
+  // Sade näkyy, jos sitä on ainakin neljänneksessä tunneista.
+  expect(daySummary(day([3, 3, 3, 3, 3, 3, 51, 52], Array(8).fill(0)), start, end)!.condition).toBe("snowy");
+  // Aukioloajan ulkopuoliset tunnit eivät vaikuta.
+  const hours = day([1, 1, 32, 32, 32, 32], [5, 5, 1, 1, 1, 1]);
+  expect(daySummary(hours, start, start + 2 * 3_600_000)!.condition).toBe("sunny");
+  expect(daySummary(hours, end, end + 3_600_000)).toBeNull();
 });
 
 test("aurinko Hyvinkäällä", () => {

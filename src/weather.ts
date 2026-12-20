@@ -6,6 +6,10 @@ const LON = 24.836;
 const HOUR = 3_600_000;
 const MAX_AGE = 3 * HOUR;
 const MAX_SNOW_AGE = 6 * HOUR;
+// Viikkonäkymän päiväennusteisiin haetaan 8 vuorokautta. FMI:n ennuste ulottuu noin 10 vuorokauteen.
+const FORECAST_HOURS = 8 * 24;
+// Sadetta näytetään päivän kuvakkeena, jos sitä on ainakin näin suuressa osassa tunneista.
+const PRECIP_SHARE = 0.25;
 // Lähin lumensyvyyttä mittaava sääasema, noin 5 km rinteiltä.
 const STATION = { id: "101130", name: "Hyvinkää Hyvinkäänkylä" };
 
@@ -54,7 +58,7 @@ export function forecastUrl(now: Date): string {
   return wfs({
     storedquery_id: "fmi::forecast::edited::weather::scandinavia::point::simple",
     latlon: `${LAT},${LON}`, parameters: "Temperature,WeatherSymbol3,FeelsLike,WindSpeedMS,HourlyMaximumGust,PoP",
-    starttime: iso(start), endtime: iso(start + 24 * HOUR),
+    starttime: iso(start), endtime: iso(start + FORECAST_HOURS * HOUR),
   });
 }
 
@@ -124,4 +128,43 @@ export function currentWeather(hours: Hour[], now: Date): Weather | null {
   if (condition === "sunny" && !sunIsUp(now)) condition = "clear-night";
   if (condition === "partlycloudy" && !sunIsUp(now)) condition = "partlycloudy-night";
   return { time: hour.time, temperature: Math.round(hour.temperature * 10) / 10, condition, description };
+}
+
+/** Yhden päivän sää: kuvake ja lämpötilat. */
+export interface DayWeather {
+  condition: string | null;
+  description: string | null;
+  symbol: number | null;
+  temperature: number;
+  temp_min: number;
+  temp_max: number;
+}
+
+const round1 = (n: number) => Math.round(n * 10) / 10;
+const isPrecipitation = (symbol: number) => symbol >= 21 && symbol < 91;
+
+/**
+ * Päivän sää aikavälillä start–end (aukioloaika): yleisin sääsymboli ja keskilämpötila.
+ * Sade voittaa, jos sitä on ainakin neljänneksessä tunneista, jotta sadepäivä ei näy pilvisenä.
+ */
+export function daySummary(hours: Hour[], start: number, end: number): DayWeather | null {
+  const window = hours.filter((h) => Date.parse(h.time) >= start && Date.parse(h.time) < end);
+  if (!window.length) return null;
+  const temps = window.map((h) => h.temperature);
+  const symbols = window.map((h) => h.symbol).filter((s): s is number => s !== null && s in SYMBOLS);
+  let symbol: number | null = null;
+  if (symbols.length) {
+    const wet = symbols.filter(isPrecipitation);
+    const pool = wet.length >= Math.max(1, symbols.length * PRECIP_SHARE) ? wet : symbols;
+    const counts = new Map<number, number>();
+    for (const s of pool) counts.set(s, (counts.get(s) ?? 0) + 1);
+    symbol = [...counts].reduce((a, b) => (b[1] > a[1] ? b : a))[0];
+  }
+  const [condition, description] = symbol !== null ? SYMBOLS[symbol]! : [null, null];
+  return {
+    condition, description, symbol,
+    temperature: round1(temps.reduce((a, b) => a + b, 0) / temps.length),
+    temp_min: round1(Math.min(...temps)),
+    temp_max: round1(Math.max(...temps)),
+  };
 }
