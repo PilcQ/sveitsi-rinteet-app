@@ -5,7 +5,7 @@ import {
   type Counter, type Exceptions, type Hours, type News, type Post, type SlopeStatus, type Weekly,
 } from "./parser";
 import {
-  currentWeather, forecastUrl, freshSnow, parseForecast, parseSnow, snowUrl, type Hour, type Snow, type Weather,
+  currentWeather, daySummary, forecastUrl, freshSnow, parseForecast, parseSnow, snowUrl, type DayWeather, type Hour, type Snow, type Weather,
 } from "./weather";
 
 const MINUTE = 60_000;
@@ -18,6 +18,13 @@ const USER_AGENT = "SveitsiRinteetApp/1.0 (+https://github.com/PilcQ/sveitsi-rin
 const TIME_ZONE = "Europe/Helsinki";
 const DAYS = 9;
 const NEWS_DAYS = 45;
+const HOUR = 60 * MINUTE;
+/** Viikkonäkymän sää lasketaan näille päiville. */
+const WEEK_DAYS = 7;
+/** Suljetun päivän sää lasketaan päiväsaikaan, klo 10–18. */
+const DAYTIME = [10 * 60, 18 * 60] as const;
+/** status.json sisältää tuntiennusteen vuorokaudeksi. Päiväennusteet ovat päivien tiedoissa. */
+const FORECAST_HOURS = 24;
 
 /** Hakujen välillä säilytettävä tila. */
 export interface State {
@@ -41,6 +48,8 @@ export interface Day {
   source: string | null;
   note: string | null;
   link: string | null;
+  /** Päivän sää aukioloajalta (suljettuna klo 10–18). Vain viikon päiville, joille ennuste riittää. */
+  weather?: DayWeather | null;
 }
 /** status.json */
 export interface ApiStatus {
@@ -156,6 +165,15 @@ export function toApi(state: State, now: Date): ApiStatus | null {
     return toDay(day, hoursFor(day, state.weekly ?? {}, state.exceptions ?? {}, state.status!.today, headerDay));
   });
   const forecast = state.forecast ?? [];
+  days.slice(0, WEEK_DAYS).forEach((d, i) => {
+    const start = d.opens ? Date.parse(d.opens) : localTime(d.date, DAYTIME[0]).getTime();
+    const end = d.closes ? Date.parse(d.closes) : localTime(d.date, DAYTIME[1]).getTime();
+    let weather = daySummary(forecast, start, end);
+    // Tämän päivän aukiolo on jo ohi: näytetään loppuillan sää.
+    if (!weather && i === 0) weather = daySummary(forecast, now.getTime(), localTime(d.date, 24 * 60).getTime());
+    d.weather = weather;
+  });
+  const first = Date.parse(currentWeather(forecast, now)?.time ?? now.toISOString());
   return {
     updated: new Date(state.statusAt).toISOString(),
     lifts: state.status.lifts,
@@ -163,7 +181,7 @@ export function toApi(state: State, now: Date): ApiStatus | null {
     days,
     news: state.news && state.news.date >= addDays(today, -NEWS_DAYS) ? state.news : null,
     weather: currentWeather(forecast, now),
-    forecast,
+    forecast: forecast.filter((h) => Date.parse(h.time) < first + FORECAST_HOURS * HOUR),
     snow: freshSnow(state.snow, now),
   };
 }
