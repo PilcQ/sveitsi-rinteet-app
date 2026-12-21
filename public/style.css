@@ -86,6 +86,7 @@ button:focus-visible { outline: 3px solid var(--primary-color); outline-offset: 
 #bus li small { display: block; font-size: 0.72rem; font-weight: 400; color: var(--secondary-text-color); }
 #bus p { margin: 6px 0 0; font-size: 0.78rem; color: var(--secondary-text-color); }
 #bus-link { display: inline-flex; align-items: center; min-height: 44px; font-size: 0.85rem; color: var(--primary-color); }
+#users { margin: 4px 6px 0; font-size: 0.78rem; color: var(--secondary-text-color); }
 #about { margin: 16px 6px 0; font-size: 0.78rem; color: var(--secondary-text-color); }
 #signature { display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; margin: 8px 6px 0; }
 #maker, #coffee { display: flex; align-items: center; min-height: 44px; border-radius: 10px; }

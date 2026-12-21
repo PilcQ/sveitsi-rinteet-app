@@ -2,6 +2,7 @@ import { ICONS } from "./icons.js";
 import { toStates } from "./state.js";
 import { BUS, busesLeft } from "./bus.js";
 import { shareText } from "./share.js";
+import { weeklyUsers } from "./users.js";
 
 // Home Assistantin peruselementit, joita kortti käyttää.
 customElements.define(
@@ -53,6 +54,7 @@ const T = fi
       share: "Lähdetäänkö laskemaan?",
       shareNote: "Jaa rinnetilanne kaverille",
       copied: "Viesti kopioitu. Liitä se keskusteluun.",
+      users: "≈ {n} käyttäjää tällä viikolla",
       about: "Epävirallinen sovellus. Sää: Ilmatieteen laitos, avoin data (CC BY 4.0).",
     }
   : {
@@ -77,6 +79,7 @@ const T = fi
       share: "Shall we go skiing?",
       shareNote: "Share the slope status with a friend",
       copied: "Message copied. Paste it into a chat.",
+      users: "≈ {n} users this week",
       about: "Unofficial app. Weather: Finnish Meteorological Institute, open data (CC BY 4.0).",
     };
 
@@ -241,3 +244,9 @@ if (ios) offerInstall(T.ios, null);
 if ("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js").catch(console.warn);
 drawBus();
 load();
+// Käyttäjämäärä ei saa hidastaa eikä rikkoa sivua: se näkyy vasta, kun luku on saatu.
+weeklyUsers(localStorage).then((n) => {
+  if (!n) return;
+  $("users").textContent = T.users.replace("{n}", n.toLocaleString(fi ? "fi-FI" : "en"));
+  $("users").hidden = false;
+}).catch(console.warn);
