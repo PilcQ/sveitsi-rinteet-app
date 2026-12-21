@@ -1,7 +1,7 @@
 import { readFileSync } from "node:fs";
 import { expect, test } from "vitest";
 import { hoursFor, hoursText, parseHoursText, parsePost, parsePosts, parseSlopesPage, parseWeeklyHours, type Hours, latestNews } from "../src/parser";
-import { currentWeather, daySummary, forecastUrl, freshSnow, parseForecast, parseSnow, snowUrl, sunIsUp } from "../src/weather";
+import { currentWeather, daySummary, forecastUrl, freshSnow, parseForecast, parseSnow, parseUv, snowUrl, sunIsUp, uvIndex, uvUrl } from "../src/weather";
 
 const load = (name: string) => readFileSync(new URL(`fixtures/${name}`, import.meta.url), "utf8");
 const SLOPES = load("rinteet.html");
@@ -62,7 +62,7 @@ test("tietolähteiden järjestys", () => {
 test("sää", () => {
   const now = new Date("2026-12-15T10:20:00Z");
   const hours = parseForecast(load("fmi.xml"));
-  expect(currentWeather(hours, now)).toEqual({ time: "2026-12-15T10:00:00Z", temperature: -6.8, condition: "cloudy", description: "Pilvistä" });
+  expect(currentWeather(hours, now)).toEqual({ time: "2026-12-15T10:00:00Z", temperature: -6.8, condition: "cloudy", description: "Pilvistä", uvIndex: null });
   expect(currentWeather(hours, new Date("2026-12-16T10:00:00Z"))).toBeNull();
   expect(hours[1]).toMatchObject({ feels_like: -10.6, wind: 2.8, gust: 5.7, precipitation_probability: 12.4 });
   expect(hours).toHaveLength(4);
@@ -97,6 +97,29 @@ test("aurinko Hyvinkäällä", () => {
   expect(sunIsUp(new Date("2026-12-21T07:45:00Z"))).toBe(true);
   expect(sunIsUp(new Date("2026-12-21T13:00:00Z"))).toBe(true);
   expect(sunIsUp(new Date("2026-12-21T13:30:00Z"))).toBe(false);
+});
+
+test("UV-indeksi", () => {
+  const uv = parseUv(load("fmi-uv.xml"));
+  expect(uv).toEqual({ time: "2026-06-21T09:00:00Z", value: 5.4 });
+  expect(uvIndex(uv, new Date("2026-06-21T09:05:00Z"))).toBe(5);
+  expect(uvIndex({ time: "2026-06-21T12:00:00Z", value: 2.5 }, new Date("2026-06-21T12:00:00Z"))).toBe(3);
+  expect(uvIndex(uv, new Date("2026-06-21T10:30:00Z"))).toBeNull(); // vanha mittaus
+  expect(uvIndex(null, new Date())).toBeNull();
+  // Sää saa UV:n mukaansa, kun mittaus on tuore.
+  const hours = parseForecast(load("fmi.xml"));
+  const now = new Date("2026-12-15T10:10:00Z");
+  expect(currentWeather(hours, now, parseUv(load("fmi-uv-joulukuu.xml")))!.uvIndex).toBe(0);
+  expect(currentWeather(hours, now, { time: "2026-12-15T10:10:00Z", value: 6.6 })!.uvIndex).toBe(7);
+  const url = new URL(uvUrl(new Date("2026-06-21T09:07:00Z")));
+  expect(url.searchParams.get("storedquery_id")).toBe("fmi::observations::radiation::simple");
+  expect(url.searchParams.get("parameters")).toBe("UVB_U");
+  expect(url.searchParams.get("endtime")).toBe("2026-06-21T09:00:00Z");
+});
+
+test("UV-data puuttuu", () => {
+  expect(parseUv(load("fmi-uv.xml").replace(/<BsWfs:ParameterValue>[^<]*</g, "<BsWfs:ParameterValue>NaN<"))).toBeNull();
+  expect(() => parseUv("<ExceptionReport/>")).toThrow();
 });
 
 test("luonnonlumi", () => {

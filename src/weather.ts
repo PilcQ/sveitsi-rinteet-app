@@ -12,6 +12,10 @@ const FORECAST_HOURS = 8 * 24;
 const PRECIP_SHARE = 0.25;
 // Lähin lumensyvyyttä mittaava sääasema, noin 5 km rinteiltä.
 const STATION = { id: "101130", name: "Hyvinkää Hyvinkäänkylä" };
+// FMI:n ennusteissa UV-indeksi (UVIndex) on aina tyhjä, joten käytetään mitattua arvoa.
+// Lähin UV:ta mittaava asema on Helsinki Kumpula, noin 48 km rinteiltä. UV vaihtelee alueellisesti vähän.
+const UV_STATION = "101004";
+const MAX_UV_AGE = HOUR;
 
 const SYMBOLS: Record<number, [condition: string, fi: string]> = {
   1: ["sunny", "Selkeää"], 2: ["partlycloudy", "Puolipilvistä"], 3: ["cloudy", "Pilvistä"],
@@ -42,11 +46,18 @@ export interface Snow {
   depth: number;
   station: string;
 }
+/** Mitattu UV-indeksi (UVB_U, 10 minuutin keskiarvo). */
+export interface Uv {
+  time: string;
+  value: number;
+}
 export interface Weather {
   time: string;
   temperature: number;
   condition: string | null;
   description: string | null;
+  /** UV-indeksi kokonaislukuna, tai null jos tuoretta mittausta ei ole. */
+  uvIndex: number | null;
 }
 
 const iso = (ms: number) => new Date(ms).toISOString().replace(".000", "");
@@ -67,6 +78,14 @@ export function snowUrl(now: Date): string {
   return wfs({
     storedquery_id: "fmi::observations::weather::simple", fmisid: STATION.id, parameters: "snow_aws",
     starttime: iso(end - MAX_SNOW_AGE), endtime: iso(end),
+  });
+}
+
+export function uvUrl(now: Date): string {
+  const end = Math.floor(now.getTime() / 600_000) * 600_000;
+  return wfs({
+    storedquery_id: "fmi::observations::radiation::simple", fmisid: UV_STATION, parameters: "UVB_U",
+    timestep: "10", starttime: iso(end - 2 * HOUR), endtime: iso(end),
   });
 }
 
@@ -115,19 +134,30 @@ export function parseSnow(xml: string): Snow | null {
   return last ? { time: last[0], depth: Math.max(0, last[1].snow_aws!), station: STATION.name } : null;
 }
 
+/** Uusin UV-mittaus. */
+export function parseUv(xml: string): Uv | null {
+  const last = rows(xml).findLast(([, v]) => v.UVB_U !== undefined);
+  return last ? { time: last[0], value: Math.max(0, last[1].UVB_U!) } : null;
+}
+
+/** Nykyhetken UV-indeksi kokonaislukuna, tai null jos mittaus puuttuu tai on vanha. */
+export function uvIndex(uv: Uv | null | undefined, now: Date): number | null {
+  return uv && Math.abs(now.getTime() - Date.parse(uv.time)) <= MAX_UV_AGE ? Math.round(uv.value) : null;
+}
+
 export function freshSnow(snow: Snow | null | undefined, now: Date): Snow | null {
   return snow && now.getTime() - Date.parse(snow.time) <= MAX_SNOW_AGE ? snow : null;
 }
 
 /** Nykyhetkeä lähin ennustetunti, tai null jos tuoretta ei ole. */
-export function currentWeather(hours: Hour[], now: Date): Weather | null {
+export function currentWeather(hours: Hour[], now: Date, uv: Uv | null = null): Weather | null {
   const distance = (h: Hour) => Math.abs(Date.parse(h.time) - now.getTime());
   const hour = [...hours].sort((a, b) => distance(a) - distance(b))[0];
   if (!hour || distance(hour) > MAX_AGE) return null;
   let [condition, description] = SYMBOLS[hour.symbol ?? -1] ?? [null, null];
   if (condition === "sunny" && !sunIsUp(now)) condition = "clear-night";
   if (condition === "partlycloudy" && !sunIsUp(now)) condition = "partlycloudy-night";
-  return { time: hour.time, temperature: Math.round(hour.temperature * 10) / 10, condition, description };
+  return { time: hour.time, temperature: Math.round(hour.temperature * 10) / 10, condition, description, uvIndex: uvIndex(uv, now) };
 }
 
 /** Yhden päivän sää: kuvake ja lämpötilat. */

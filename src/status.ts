@@ -5,7 +5,7 @@ import {
   type Counter, type Exceptions, type Hours, type News, type Post, type SlopeStatus, type Weekly,
 } from "./parser";
 import {
-  currentWeather, daySummary, forecastUrl, freshSnow, parseForecast, parseSnow, snowUrl, type DayWeather, type Hour, type Snow, type Weather,
+  currentWeather, daySummary, forecastUrl, freshSnow, parseForecast, parseSnow, parseUv, snowUrl, uvUrl, type DayWeather, type Hour, type Snow, type Uv, type Weather,
 } from "./weather";
 
 const MINUTE = 60_000;
@@ -36,6 +36,7 @@ export interface State {
   news?: News | null;
   forecast?: Hour[];
   snow?: Snow | null;
+  uv?: Uv | null;
   /** Seuraava sallittu yritys lähteittäin. */
   next: { status: number; schedule: number; weather: number; snow: number };
 }
@@ -146,7 +147,16 @@ export async function refresh(state: State, now: Date, fetcher: typeof fetch): P
     state.scheduleAt = t;
   });
   run("weather", WEATHER_INTERVAL, "sää", async () => {
-    state.forecast = parseForecast(await (await get(fetcher, forecastUrl(now))).text());
+    // UV haetaan rinnakkain. Sen puuttuminen tai virhe ei kaada säähakua: UV jää silloin tyhjäksi.
+    const [forecast, uv] = await Promise.all([
+      get(fetcher, forecastUrl(now)).then(async (r) => parseForecast(await r.text())),
+      get(fetcher, uvUrl(now)).then(async (r) => parseUv(await r.text())).catch((err: unknown) => {
+        console.warn(JSON.stringify({ message: "source failed", source: "uv", error: String(err) }));
+        return null;
+      }),
+    ]);
+    state.forecast = forecast;
+    state.uv = uv;
   });
   run("snow", WEATHER_INTERVAL, "lumi", async () => {
     state.snow = parseSnow(await (await get(fetcher, snowUrl(now))).text());
@@ -173,14 +183,15 @@ export function toApi(state: State, now: Date): ApiStatus | null {
     if (!weather && i === 0) weather = daySummary(forecast, now.getTime(), localTime(d.date, 24 * 60).getTime());
     d.weather = weather;
   });
-  const first = Date.parse(currentWeather(forecast, now)?.time ?? now.toISOString());
+  const weather = currentWeather(forecast, now, state.uv ?? null);
+  const first = Date.parse(weather?.time ?? now.toISOString());
   return {
     updated: new Date(state.statusAt).toISOString(),
     lifts: state.status.lifts,
     slopes: state.status.slopes,
     days,
     news: state.news && state.news.date >= addDays(today, -NEWS_DAYS) ? state.news : null,
-    weather: currentWeather(forecast, now),
+    weather,
     forecast: forecast.filter((h) => Date.parse(h.time) < first + FORECAST_HOURS * HOUR),
     snow: freshSnow(state.snow, now),
   };
