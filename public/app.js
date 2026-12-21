@@ -54,7 +54,7 @@ const T = fi
       share: "Lähdetäänkö laskemaan?",
       shareNote: "Jaa rinnetilanne kaverille",
       copied: "Viesti kopioitu. Liitä se keskusteluun.",
-      users: "≈ {n} käyttäjää tällä viikolla",
+      users: ["≈ 1 käyttäjä viimeisen 7 päivän aikana", "≈ {n} käyttäjää viimeisen 7 päivän aikana"],
       about: "Epävirallinen sovellus. Sää: Ilmatieteen laitos, avoin data (CC BY 4.0).",
     }
   : {
@@ -79,7 +79,7 @@ const T = fi
       share: "Shall we go skiing?",
       shareNote: "Share the slope status with a friend",
       copied: "Message copied. Paste it into a chat.",
-      users: "≈ {n} users this week",
+      users: ["≈ 1 user in the last 7 days", "≈ {n} users in the last 7 days"],
       about: "Unofficial app. Weather: Finnish Meteorological Institute, open data (CC BY 4.0).",
     };
 
@@ -247,6 +247,7 @@ load();
 // Käyttäjämäärä ei saa hidastaa eikä rikkoa sivua: se näkyy vasta, kun luku on saatu.
 weeklyUsers(localStorage).then((n) => {
   if (!n) return;
-  $("users").textContent = T.users.replace("{n}", n.toLocaleString(fi ? "fi-FI" : "en"));
+  // Liukuva 7 päivän jakso, ei kalenteriviikko: luku ei nollaudu maanantaisin.
+  $("users").textContent = T.users[n === 1 ? 0 : 1].replace("{n}", n.toLocaleString(fi ? "fi-FI" : "en"));
   $("users").hidden = false;
 }).catch(console.warn);
