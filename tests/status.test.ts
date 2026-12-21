@@ -6,7 +6,7 @@ import { localTime, type ApiStatus } from "../src/status";
 import { toStates } from "../public/state.js";
 
 const load = (name: string) => readFileSync(new URL(`fixtures/${name}`, import.meta.url), "utf8");
-const PAGES: [string, string][] = [["/rinteet/", "rinteet.html"], ["/ota-yhteytta/", "ota-yhteytta.html"], ["/wp-json/", "posts.json"], ["opendata.fmi.fi", "fmi.xml"]];
+const PAGES: [string, string][] = [["/rinteet/", "rinteet.html"], ["/ota-yhteytta/", "ota-yhteytta.html"], ["/wp-json/", "posts.json"], ["radiation", "fmi-uv-joulukuu.xml"], ["opendata.fmi.fi", "fmi.xml"]];
 
 function setup() {
   const store = new Map<string, string>();
@@ -41,13 +41,13 @@ test("koko vastaus", async () => {
 test("lähteitä haetaan harvoin", async () => {
   const { calls, at } = setup();
   await at("2026-12-18T10:00:00Z");
-  expect(calls).toHaveLength(5);
-  await at("2026-12-18T10:09:00Z");
-  expect(calls).toHaveLength(5);
-  await at("2026-12-18T10:11:00Z");
   expect(calls).toHaveLength(6);
+  await at("2026-12-18T10:09:00Z");
+  expect(calls).toHaveLength(6);
+  await at("2026-12-18T10:11:00Z");
+  expect(calls).toHaveLength(7);
   await at("2026-12-18T11:01:00Z");
-  expect(calls).toHaveLength(11);
+  expect(calls).toHaveLength(13);
 });
 
 test("häiriössä näytetään edellinen tieto ja sen aika", async () => {
@@ -104,6 +104,23 @@ test("ennuste ja lumi kortille", async () => {
   expect(states["sensor.sveitsi_lampotila"].attributes.forecast[1].gust).toBe(5.7);
   expect(states["sensor.sveitsi_luonnonlumi"]).toMatchObject({ state: "8", attributes: { station: "Hyvinkää Hyvinkäänkylä" } });
   expect(toStates(body, new Date("2026-12-15T16:00:00Z"))["sensor.sveitsi_luonnonlumi"]).toBeUndefined();
+});
+
+test("UV-indeksi säätietoihin", async () => {
+  const now = new Date("2026-12-15T10:10:00Z");
+  const { body } = await setup().at(now.toISOString());
+  expect(body.weather).toMatchObject({ temperature: -6.8, uvIndex: 0 });
+  expect(toStates(body, now)["sensor.sveitsi_lampotila"].attributes.uv_index).toBe(0);
+});
+
+test("UV-haun virhe ei kaada säätä", async () => {
+  const now = new Date("2026-12-15T10:10:00Z");
+  const { broken, at } = setup();
+  broken.add("radiation");
+  const { body } = await at(now.toISOString());
+  expect(body.weather).toMatchObject({ temperature: -6.8, uvIndex: null });
+  expect(body.forecast).toHaveLength(4);
+  expect(toStates(body, now)["sensor.sveitsi_lampotila"].attributes.uv_index).toBeNull();
 });
 
 test("vanhaa tiedotetta ei näytetä", async () => {
