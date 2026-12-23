@@ -31,3 +31,11 @@ test("aikataulun voimassaolon ulkopuolella ei näytetä vanhoja aikoja", () => {
   expect(runsOn("2027-05-31")).toBe(true);
   expect(runsOn("2027-06-01")).toBe(false);
 });
+test("rinteen ollessa kiinni ei näytetä busseja", () => {
+  const now = new Date("2026-12-31T10:00:00+02:00"); // torstai: linja 8 ajaa, mutta rinne on kiinni
+  const day = (date: string, open: boolean | null) => [{ date, open }];
+  expect(busesLeft(now, day("2026-12-31", false))).toBeNull();
+  expect(busesLeft(now, day("2026-12-31", true))).toEqual(ALL);
+  expect(busesLeft(now, day("2026-12-31", null))).toEqual(ALL); // aukiolo ei tiedossa
+  expect(busesLeft(now, day("2026-12-30", false))).toEqual(ALL); // puhelimeen jäänyt vanha tieto
+});

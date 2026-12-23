@@ -19,7 +19,7 @@ export function toStates(data, now = new Date()) {
     states[id] = { entity_id: id, state, attributes, last_updated: data.updated };
   };
   const counter = (id, c) =>
-    c && fresh ? put(id, String(c.open), { total: c.total }) : put(id, "unavailable");
+    c && fresh ? put(id, String(c.open), { total: c.total, change: c.change ?? null, change_since: c.since ?? null }) : put(id, "unavailable");
 
   counter("sensor.sveitsi_hissit", data.lifts);
   counter("sensor.sveitsi_rinteet", data.slopes);

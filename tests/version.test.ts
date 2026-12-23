@@ -10,7 +10,7 @@ test("sivu, koodi ja service worker viittaavat samaan versioon", () => {
   const out = versionAssets(files);
   const v = out["index.html"]!.match(/style\.css\?v=([0-9a-f]{8})"/)![1];
   expect(out["index.html"]).toContain(`src="app.js?v=${v}"`);
-  for (const name of ["icons", "state", "bus", "share", "users"]) expect(out["app.js"]).toContain(`from "./${name}.js?v=${v}"`);
+  for (const name of ["icons", "state", "bus", "share", "users", "push"]) expect(out["app.js"]).toContain(`from "./${name}.js?v=${v}"`);
   expect(out["app.js"]).toContain(`import("./sveitsi-rinteet-card.js?v=${v}")`);
   expect(out["share.js"]).toContain(`from "./state.js?v=${v}"`);
   for (const name of ["style.css", "app.js", "share.js", "sveitsi-rinteet-card.js"]) expect(out["sw.js"]).toContain(`"${name}?v=${v}"`);

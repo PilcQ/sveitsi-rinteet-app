@@ -3,6 +3,7 @@ import { toStates } from "./state.js";
 import { BUS, busesLeft } from "./bus.js";
 import { shareText } from "./share.js";
 import { weeklyUsers } from "./users.js";
+import { disablePush, enablePush, pushOn, pushSupported } from "./push.js";
 
 // Home Assistantin peruselementit, joita kortti käyttää.
 customElements.define(
@@ -53,6 +54,11 @@ const T = fi
       busLink: "Aikataulut: Hyvinkään Liikenne",
       share: "Lähdetäänkö laskemaan?",
       shareNote: "Jaa rinnetilanne kaverille",
+      push: "Ilmoita uusista rinteistä",
+      pushOff: "Viesti, kun uusi rinne tai hissi avataan",
+      pushOn: "Päällä. Viesti tulee klo 7–22.",
+      pushDenied: "Salli ilmoitukset ensin puhelimen asetuksista.",
+      pushFailed: "Ei onnistunut. Yritä hetken päästä uudelleen.",
       copied: "Viesti kopioitu. Liitä se keskusteluun.",
       users: ["≈ 1 käyttäjä viimeisen 7 päivän aikana", "≈ {n} käyttäjää viimeisen 7 päivän aikana"],
       about: "Epävirallinen sovellus. Sää: Ilmatieteen laitos, avoin data (CC BY 4.0).",
@@ -78,6 +84,11 @@ const T = fi
       busLink: "Timetables: Hyvinkään Liikenne",
       share: "Shall we go skiing?",
       shareNote: "Share the slope status with a friend",
+      push: "Notify me of new slopes",
+      pushOff: "A message when a new slope or lift opens",
+      pushOn: "On. Messages arrive between 7 and 22.",
+      pushDenied: "Allow notifications in your phone settings first.",
+      pushFailed: "That did not work. Try again in a moment.",
       copied: "Message copied. Paste it into a chat.",
       users: ["≈ 1 user in the last 7 days", "≈ {n} users in the last 7 days"],
       about: "Unofficial app. Weather: Finnish Meteorological Institute, open data (CC BY 4.0).",
@@ -119,7 +130,7 @@ $("share").hidden = !touch;
 $("share").addEventListener("click", share);
 
 function drawBus() {
-  const buses = busesLeft(new Date());
+  const buses = busesLeft(new Date(), data?.days);
   $("bus").hidden = !buses;
   for (const [id, times, title, note, estimate] of [
     ["bus-slopes", buses?.toSlopes, T.busSlopes, T.busSlopesNote, T.busArrives],
@@ -242,6 +253,41 @@ const ios = /iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.platform 
 if (ios) offerInstall(T.ios, null);
 
 if ("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js").catch(console.warn);
+
+// --- Ilmoitukset ----------------------------------------------------------
+
+function drawPush(on, note = on ? T.pushOn : T.pushOff) {
+  $("push").setAttribute("aria-checked", String(on));
+  $("push-note").textContent = note;
+}
+if (touch && pushSupported()) {
+  $("push-title").textContent = T.push;
+  drawPush(false);
+  $("push").hidden = false;
+  pushOn(store).then((on) => on && drawPush(true)).catch((err) => {
+    console.warn(err); // tilaus on yhä puhelimessa, vain sen tarkistus epäonnistui
+    drawPush(true);
+  });
+  $("push").addEventListener("click", async () => {
+    if ($("push").getAttribute("aria-busy") === "true") return;
+    const wasOn = $("push").getAttribute("aria-checked") === "true";
+    $("push").setAttribute("aria-busy", "true");
+    try {
+      if (wasOn) {
+        await disablePush(store).catch(console.warn); // tilaus loppuu puhelimessa, vaikka palvelu ei vastaisi
+        drawPush(false);
+      } else {
+        const on = await enablePush(store);
+        drawPush(on, on ? T.pushOn : T.pushDenied);
+      }
+    } catch (err) {
+      console.warn(err);
+      drawPush(wasOn, T.pushFailed);
+    } finally {
+      $("push").removeAttribute("aria-busy");
+    }
+  });
+}
 drawBus();
 load();
 // Käyttäjämäärä ei saa hidastaa eikä rikkoa sivua: se näkyy vasta, kun luku on saatu.
