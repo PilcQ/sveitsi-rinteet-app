@@ -154,10 +154,27 @@ export function currentWeather(hours: Hour[], now: Date, uv: Uv | null = null): 
   const distance = (h: Hour) => Math.abs(Date.parse(h.time) - now.getTime());
   const hour = [...hours].sort((a, b) => distance(a) - distance(b))[0];
   if (!hour || distance(hour) > MAX_AGE) return null;
-  let [condition, description] = SYMBOLS[hour.symbol ?? -1] ?? [null, null];
-  if (condition === "sunny" && !sunIsUp(now)) condition = "clear-night";
-  if (condition === "partlycloudy" && !sunIsUp(now)) condition = "partlycloudy-night";
-  return { time: hour.time, temperature: Math.round(hour.temperature * 10) / 10, condition, description, uvIndex: uvIndex(uv, now) };
+  const [condition, description] = SYMBOLS[hour.symbol ?? -1] ?? [null, null];
+  return { time: hour.time, temperature: Math.round(hour.temperature * 10) / 10, condition: conditionAt(condition, now), description, uvIndex: uvIndex(uv, now) };
+}
+
+/** Kortin tuntirivi viikkonäkymässä. */
+export interface DayHour {
+  time: string;
+  condition: string | null;
+  temperature: number;
+  precipitation_probability: number | null;
+}
+const NIGHT: Record<string, string> = { sunny: "clear-night", partlycloudy: "partlycloudy-night" };
+/** Sääolosuhde. Pimeällä selkeä ja puolipilvinen saavat yökuvakkeen. */
+const conditionAt = (condition: string | null, at: Date) => (condition && NIGHT[condition] && !sunIsUp(at) ? NIGHT[condition] : condition);
+
+/** Tunnit aikavälillä start–end. */
+export function dayHours(hours: Hour[], start: number, end: number): DayHour[] {
+  return hours.filter((h) => Date.parse(h.time) >= start && Date.parse(h.time) < end).map((h) => ({
+    time: h.time, condition: conditionAt(SYMBOLS[h.symbol ?? -1]?.[0] ?? null, new Date(h.time)),
+    temperature: Math.round(h.temperature * 10) / 10, precipitation_probability: h.precipitation_probability,
+  }));
 }
 
 /** Yhden päivän sää: kuvake ja lämpötilat. */

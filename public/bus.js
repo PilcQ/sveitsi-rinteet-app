@@ -47,12 +47,15 @@ export function runsOn(date) {
   return weekday >= 1 && weekday <= 5 && date >= BUS.from && date <= BUS.to && !isHoliday(date);
 }
 
-/** Tämän päivän jäljellä olevat vuorot Suomen aikaa, tai null, kun niitä ei ole. */
-export function busesLeft(now) {
+/**
+ * Tämän päivän jäljellä olevat vuorot Suomen aikaa, tai null, kun niitä ei ole tai rinne on tänään kiinni.
+ * days on status.json-tiedoston päivälista. Jos aukiolo ei ole tiedossa, vuorot näytetään.
+ */
+export function busesLeft(now, days = []) {
   const [date, time] = new Intl.DateTimeFormat("sv-SE", {
     timeZone: "Europe/Helsinki", year: "numeric", month: "2-digit", day: "2-digit", hour: "2-digit", minute: "2-digit", hourCycle: "h23",
   }).format(now).split(" ");
-  if (!runsOn(date)) return null;
+  if (!runsOn(date) || days.find((d) => d.date === date)?.open === false) return null;
   const toSlopes = BUS.toSlopes.filter((b) => b.time >= time); // näkyy, kunnes bussi on lähtenyt asemalta
   const toStation = BUS.toStation.filter((b) => b.stop >= time); // näkyy, kunnes bussi on ollut pysäkillä
   return toSlopes.length || toStation.length ? { toSlopes, toStation } : null;

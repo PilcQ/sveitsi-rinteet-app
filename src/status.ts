@@ -2,11 +2,12 @@
 
 import {
   addDays, hoursFor, hoursText, HOURS_URL, latestNews, parsePosts, parseSlopesPage, parseWeeklyHours, POSTS_URL, SLOPES_URL,
-  type Counter, type Exceptions, type Hours, type News, type Post, type SlopeStatus, type Weekly,
+  type Exceptions, type Hours, type News, type Post, type SlopeStatus, type Weekly,
 } from "./parser";
 import {
-  currentWeather, daySummary, forecastUrl, freshSnow, parseForecast, parseSnow, parseUv, snowUrl, uvUrl, type DayWeather, type Hour, type Snow, type Uv, type Weather,
+  currentWeather, dayHours, daySummary, forecastUrl, freshSnow, parseForecast, parseSnow, parseUv, snowUrl, uvUrl, type DayHour, type DayWeather, type Hour, type Snow, type Uv, type Weather,
 } from "./weather";
+import { record, withChange, type CounterChange, type Counts } from "./history";
 
 const MINUTE = 60_000;
 export const STATUS_INTERVAL = 10 * MINUTE;
@@ -37,6 +38,8 @@ export interface State {
   forecast?: Hour[];
   snow?: Snow | null;
   uv?: Uv | null;
+  /** Aukiolopäivien hissi- ja rinnemäärät muutoksen laskemiseen. */
+  counts?: Counts;
   /** Seuraava sallittu yritys lähteittäin. */
   next: { status: number; schedule: number; weather: number; snow: number };
 }
@@ -51,12 +54,14 @@ export interface Day {
   link: string | null;
   /** Päivän sää aukioloajalta (suljettuna klo 10–18). Vain viikon päiville, joille ennuste riittää. */
   weather?: DayWeather | null;
+  /** Saman aikavälin tunnit. */
+  hourly?: DayHour[];
 }
 /** status.json */
 export interface ApiStatus {
   updated: string;
-  lifts: Counter | null;
-  slopes: Counter | null;
+  lifts: CounterChange | null;
+  slopes: CounterChange | null;
   days: Day[];
   /** Hiihtokeskuksen uusin tiedote, enintään NEWS_DAYS vanha. */
   news: News | null;
@@ -162,7 +167,17 @@ export async function refresh(state: State, now: Date, fetcher: typeof fetch): P
     state.snow = parseSnow(await (await get(fetcher, snowUrl(now))).text());
   });
   await Promise.all(jobs);
+  if (state.statusAt === t) recordCounts(state, now);
   return jobs.length > 0;
+}
+
+/** Tallentaa määrät vain aukioloaikana: silloin ne kertovat, mitä sinä päivänä oli auki. */
+function recordCounts(state: State, now: Date): void {
+  const today = localDate(now);
+  const day = toDay(today, hoursFor(today, state.weekly ?? {}, state.exceptions ?? {}, state.status!.today, today));
+  if (day.opens && day.closes && now >= new Date(day.opens) && now < new Date(day.closes)) {
+    state.counts = record(state.counts ?? {}, today, state.status!);
+  }
 }
 
 /** Vastaus sovellukselle, tai null jos rinnetilannetta ei ole saatu kertaakaan. */
@@ -176,19 +191,23 @@ export function toApi(state: State, now: Date): ApiStatus | null {
   });
   const forecast = state.forecast ?? [];
   days.slice(0, WEEK_DAYS).forEach((d, i) => {
-    const start = d.opens ? Date.parse(d.opens) : localTime(d.date, DAYTIME[0]).getTime();
-    const end = d.closes ? Date.parse(d.closes) : localTime(d.date, DAYTIME[1]).getTime();
+    let start = d.opens ? Date.parse(d.opens) : localTime(d.date, DAYTIME[0]).getTime();
+    let end = d.closes ? Date.parse(d.closes) : localTime(d.date, DAYTIME[1]).getTime();
     let weather = daySummary(forecast, start, end);
     // Tämän päivän aukiolo on jo ohi: näytetään loppuillan sää.
-    if (!weather && i === 0) weather = daySummary(forecast, now.getTime(), localTime(d.date, 24 * 60).getTime());
+    if (!weather && i === 0) {
+      [start, end] = [now.getTime(), localTime(d.date, 24 * 60).getTime()];
+      weather = daySummary(forecast, start, end);
+    }
     d.weather = weather;
+    d.hourly = dayHours(forecast, start, end);
   });
   const weather = currentWeather(forecast, now, state.uv ?? null);
   const first = Date.parse(weather?.time ?? now.toISOString());
   return {
     updated: new Date(state.statusAt).toISOString(),
-    lifts: state.status.lifts,
-    slopes: state.status.slopes,
+    lifts: withChange(state.counts ?? {}, "lifts", state.status.lifts, headerDay),
+    slopes: withChange(state.counts ?? {}, "slopes", state.status.slopes, headerDay),
     days,
     news: state.news && state.news.date >= addDays(today, -NEWS_DAYS) ? state.news : null,
     weather,

@@ -59,6 +59,17 @@ Jos puhelimen kieli on englanti, viesti on englanniksi: *Shall we go skiing? Sve
 open now: 5/5 lifts and 4/10 slopes, today 16–20.* Tekstit ovat tiedostossa `public/share.js` ja
 esikatselukuva on `public/share.jpg`.
 
+## Ilmoitus uudesta rinteestä
+
+**Ilmoita uusista rinteistä** -kytkin lähettää puhelimeen viestin, kun hiihtokeskus avaa uuden rinteen tai hissin.
+Viesti tulee klo 7–22, eikä samojen rinteiden avaamisesta uudelleen aamulla ilmoiteta.
+
+- **iPhone ja iPad:** kytkin näkyy vain aloitusnäytölle lisätyssä sovelluksessa (iOS 16.4 tai uudempi).
+- **Android:** toimii myös selaimessa.
+
+Ilmoitukset lähettää Supabase-funktio `supabase/functions/push`, jota tietokannan ajastus kutsuu 5 minuutin välein.
+Tilauksesta tallennetaan vain selaimen antama ilmoitusosoite, ja se poistetaan, kun kytkin laitetaan pois päältä.
+
 ## Miten se toimii
 
 GitHub Actions (`.github/workflows/pages.yml`) hakee tiedot 15 minuutin välein ja julkaisee sovelluksen
@@ -68,13 +79,16 @@ GitHub Pagesiin. Lähteitä haetaan siis yhteisesti kaikille käyttäjille.
 |---|---|
 | `public/` | Sovellus. `sveitsi-rinteet-card.js` on integraation kortti sellaisenaan. |
 | `src/` | Tietojen haku ja jäsennys |
+| `supabase/` | Käyttäjämäärä ja ilmoitukset |
 | `scripts/build-site.ts` | Kokoaa julkaistavan sivun ja tiedoston `status.json` |
 
 - Jos lähde ei vastaa, näkyy edellinen tieto ja sen ikä. Yli 3 tuntia vanhoja hissimääriä ei näytetä.
 - Ilman verkkoyhteyttä näkyy viimeksi haettu tilanne.
 - Ajankohtaista-rivi näyttää hiihtokeskuksen uusimman tiedotteen otsikon ja linkin siihen (enintään 45 päivää vanha).
-- Bussirivi näyttää linjan 8 jäljellä olevat vuorot samalta päivältä ja arvion, milloin bussi on hiihtokeskuksella tai paluubussi Golftien pysäkillä. Se on piilossa viikonloppuisin, pyhinä ja viimeisen
-  vuoron jälkeen. Ajat ja voimassaolo ovat tiedostossa `public/bus.js`: päivitä ne, kun aikataulu vaihtuu.
+- Viikkonäkymän päivää napauttamalla näkyy päivän sää tunneittain aukioloajalta.
+- Hissien ja rinteiden määrän vieressä näkyy muutos edelliseen aukiolopäivään, esimerkiksi *+1 eilisestä*.
+- Bussirivi näyttää linjan 8 jäljellä olevat vuorot samalta päivältä ja arvion, milloin bussi on hiihtokeskuksella tai paluubussi Golftien pysäkillä. Se on piilossa viikonloppuisin, pyhinä, viimeisen
+  vuoron jälkeen ja silloin, kun rinne on tänään kiinni. Ajat ja voimassaolo ovat tiedostossa `public/bus.js`: päivitä ne, kun aikataulu vaihtuu.
 - Ei kirjautumista, evästeitä eikä seurantaa.
 - GitHub voi myöhästyttää ajastettuja hakuja. Ajastus myös pysähtyy, jos repossa ei tapahdu mitään
   60 päivään: käynnistä se silloin uudelleen **Actions**-välilehdeltä.

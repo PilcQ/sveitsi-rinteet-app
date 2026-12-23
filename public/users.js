@@ -4,8 +4,8 @@
 import { localDate } from "./state.js";
 
 export const USERS_API = "https://ucdpjogkfwougtswreta.supabase.co";
-// Julkinen avain: sillä voi vain kirjata käynnin ja lukea lukumäärän.
-const KEY = "sb_publishable_7FPXqZJxDNnqaKngopoVIw_7smmd7Ie";
+// Julkinen avain: sillä voi vain kirjata käynnin, lukea lukumäärän ja tilata tai perua ilmoitukset.
+export const KEY = "sb_publishable_7FPXqZJxDNnqaKngopoVIw_7smmd7Ie";
 const DEVICE = "sveitsi-device";
 const COUNT = "sveitsi-users";
 

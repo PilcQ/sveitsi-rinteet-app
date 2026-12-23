@@ -127,3 +127,24 @@ test("vanhaa tiedotetta ei näytetä", async () => {
   expect((await setup().at("2027-01-24T10:00:00Z")).body.news).not.toBeNull();
   expect((await setup().at("2027-01-25T10:00:00Z")).body.news).toBeNull();
 });
+
+test("päivän sää tunneittain", async () => {
+  const { body } = await setup().at("2026-12-15T10:10:00Z");
+  expect(body.days[0]!.hourly!.map((h) => h.precipitation_probability)).toEqual([35, 20]);
+  expect(Object.keys(body.days[0]!.hourly![0]!)).toEqual(["time", "condition", "temperature", "precipitation_probability"]);
+  expect(body.days[1]!.hourly).toEqual([]);
+});
+
+test("muutos edelliseen aukiolopäivään kortille", async () => {
+  const { at } = setup();
+  expect((await at("2026-12-17T15:00:00Z")).body.slopes).toEqual({ open: 2, total: 10 });
+  const { body } = await at("2026-12-18T15:00:00Z");
+  expect(body.slopes).toEqual({ open: 2, total: 10, change: 0, since: "2026-12-17" });
+  expect(toStates(body, new Date("2026-12-18T15:01:00Z"))["sensor.sveitsi_rinteet"].attributes).toEqual({ total: 10, change: 0, change_since: "2026-12-17" });
+});
+
+test("suljettuna aikana määriä ei tallenneta vertailuun", async () => {
+  const { at } = setup();
+  await at("2026-12-17T20:00:00Z");
+  expect((await at("2026-12-18T15:00:00Z")).body.slopes).toEqual({ open: 2, total: 10 });
+});
