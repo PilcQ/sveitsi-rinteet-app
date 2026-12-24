@@ -6,14 +6,20 @@ export interface Counts {
 }
 interface Counter {
   open: number;
-  change?: number;
+  total: number;
 }
 export interface Status {
   updated: string;
   lifts: Counter | null;
   slopes: Counter | null;
+  days: { opens: string | null; closes: string | null }[];
 }
+/** Muutos, josta puhelin tekee ilmoituksen tekstin (public/sw.js). */
+export type Changes = Partial<Record<"lifts" | "slopes", Counter & { from: number }>>;
+
 const MAX_AGE = 60 * 60_000;
+/** Hiihtokeskus voi päivittää laskurin vasta avaamisen jälkeen: väheneminen kerrotaan aikaisintaan puolen tunnin päästä. */
+const OPENING_DELAY = 30 * 60_000;
 const KEYS = ["lifts", "slopes"] as const;
 
 /** Ilmoituksia lähetetään klo 7–22 Suomen aikaa. */
@@ -23,22 +29,25 @@ function awake(now: Date): boolean {
 }
 
 /**
- * Vertaa uutta tilannetta edelliseen. Palauttaa null, kun mitään ei pidä muuttaa: tieto on vanha tai on yö.
- * Yöllä edellinen tilanne jää voimaan, joten yön aikana lisätystä rinteestä kerrotaan aamulla.
- * notify on tosi, kun määrä kasvoi eikä kyse ole saman rinteen avaamisesta uudelleen (change).
+ * Vertaa uutta tilannetta viimeksi ilmoitettuun. Palauttaa null, kun tieto on vanha tai on yö: silloin
+ * edellinen tilanne jää voimaan, ja yön aikana lisätystä rinteestä kerrotaan aamulla.
+ * Avautumisesta kerrotaan heti. Vähenemisestä kerrotaan vain aukioloaikana, jotta illalla tai suljettuna
+ * päivänä nollattu laskuri ei näytä rinteiden sulkemiselta eikä seuraava aamu uusilta rinteiltä.
  */
-export function compare(prev: Counts, status: Status, now: Date): { counts: Counts; notify: boolean } | null {
+export function compare(prev: Counts, status: Status, now: Date): { counts: Counts; changes: Changes | null } | null {
   if (Math.abs(now.getTime() - Date.parse(status.updated)) > MAX_AGE || !awake(now)) return null;
+  const open = status.days.some((d) => d.opens && d.closes && now.getTime() >= Date.parse(d.opens) + OPENING_DELAY && now < new Date(d.closes));
   const counts = { ...prev };
-  let notify = false;
+  const changes: Changes = {};
   for (const key of KEYS) {
     const current = status[key];
     if (!current) continue;
-    const old = prev[key];
-    if (old !== null && current.open > old && (current.change === undefined || current.change > 0)) notify = true;
+    const from = prev[key];
+    if (from !== null && current.open < from && !open) continue;
+    if (from !== null && current.open !== from) changes[key] = { from, open: current.open, total: current.total };
     counts[key] = current.open;
   }
-  return { counts, notify };
+  return { counts, changes: Object.keys(changes).length ? changes : null };
 }
 
 export const base64url = (bytes: Uint8Array): string =>

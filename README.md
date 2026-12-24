@@ -59,10 +59,11 @@ Jos puhelimen kieli on englanti, viesti on englanniksi: *Shall we go skiing? Sve
 open now: 5/5 lifts and 4/10 slopes, today 16–20.* Tekstit ovat tiedostossa `public/share.js` ja
 esikatselukuva on `public/share.jpg`.
 
-## Ilmoitus uudesta rinteestä
+## Ilmoitus rinteiden ja hissien muutoksista
 
-**Ilmoita uusista rinteistä** -kytkin lähettää puhelimeen viestin, kun hiihtokeskus avaa uuden rinteen tai hissin.
-Viesti tulee klo 7–22, eikä samojen rinteiden avaamisesta uudelleen aamulla ilmoiteta.
+**Ilmoita rinnemuutoksista** -kytkin lähettää puhelimeen viestin, kun hiihtokeskus avaa tai sulkee rinteitä tai hissejä,
+esimerkiksi *Rinteitä auki 5/10 (+1)*. Viesti tulee klo 7–22. Illan sulkemisesta ja samojen rinteiden avaamisesta
+aamulla ei ilmoiteta. Hiihtokeskuksen sivu kertoo vain määrät, joten viestissä ei ole rinteen nimeä.
 
 - **iPhone ja iPad:** kytkin näkyy vain aloitusnäytölle lisätyssä sovelluksessa (iOS 16.4 tai uudempi).
 - **Android:** toimii myös selaimessa.
