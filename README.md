@@ -9,7 +9,7 @@
 [![Stars](https://img.shields.io/github/stars/PilcQ/sveitsi-rinteet-app?style=flat)](https://github.com/PilcQ/sveitsi-rinteet-app/stargazers)
 [![Buy Me a Coffee](https://img.shields.io/badge/Buy%20Me%20a%20Coffee-pilcq-FFDD00?logo=buymeacoffee&logoColor=black)](https://buymeacoffee.com/pilcq)
 
-Hyvinkään Sveitsin avoimet hissit ja rinteet, aukioloajat, sää ja bussivuorot puhelimessa. Toimii iPhonessa ja
+Hyvinkään Sveitsin avoimet hissit ja rinteet, aukioloajat, sää, UV-indeksi (kun se on vähintään 3) ja bussivuorot puhelimessa. Toimii iPhonessa ja
 Androidissa ilman sovelluskauppaa: avaa osoite ja lisää se aloitusnäytölle.
 
 > Epävirallinen sovellus. Sveitsin hiihtokeskus ei ole tehnyt tätä.
@@ -117,7 +117,7 @@ Kun kortti päivittyy integraatiossa, kopioi uusi `sveitsi-rinteet-card.js` kans
 ## Tietolähteet
 
 - Rinteet ja aukiolot: [sveitsinhiihtokeskus.fi](https://sveitsinhiihtokeskus.fi/rinteet/)
-- Sää rinteillä (ennuste) ja luonnonlumi Hyvinkäänkylän sääasemalla (mittaus): Ilmatieteen laitos, avoin data ([CC BY 4.0](https://creativecommons.org/licenses/by/4.0/))
+- Sää rinteillä (ennuste), luonnonlumi Hyvinkäänkylän sääasemalla ja UV-indeksi Helsinki Kumpulassa (mittaukset): Ilmatieteen laitos, avoin data ([CC BY 4.0](https://creativecommons.org/licenses/by/4.0/))
 - Bussit: [Hyvinkään Liikenne](https://www.hyvinkaanliikenne.fi/aikataulut/)
 - Kuvakkeet: Material Design Icons (Apache License 2.0) 
 
