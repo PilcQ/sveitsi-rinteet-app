@@ -1,5 +1,5 @@
 // Verkko ensin, muisti varalla: sovellus aukeaa ilman yhteyttäkin, mutta päivitykset näkyvät heti.
-const CACHE = "sveitsi-v21";
+const CACHE = "sveitsi-v22";
 const SHELL = ["./", "style.css", "app.js", "state.js", "bus.js", "share.js", "users.js", "push.js", "icons.js", "sveitsi-rinteet-card.js", "manifest.webmanifest", "icon-192.png", "made-by-pilcq.svg", "made-by-pilcq-dark.svg", "buy-me-a-coffee.png", "kulppa-labs.svg"];
 const TIMEOUT = 8000;
 
@@ -22,30 +22,47 @@ self.addEventListener("fetch", (e) => {
   e.respondWith(networkFirst(e.request));
 });
 
-// Ilmoitus uudesta rinteestä. Viestissä ei ole sisältöä, joten tilanne haetaan tässä. iPhone vaatii, että
-// jokaisesta viestistä näytetään ilmoitus heti: siksi haku on lyhyt, ja virheessä teksti on yleinen.
+// Ilmoitus rinteiden ja hissien muutoksista. Viestissä ei ole sisältöä, joten muutos ja päivän aukiolo haetaan tässä.
+// iPhone vaatii, että jokaisesta viestistä näytetään ilmoitus heti: siksi haku on lyhyt, ja virheessä teksti on yleinen.
 self.addEventListener("push", (e) => e.waitUntil(notify()));
 
+// Samat kuin tiedostossa users.js: service worker ei voi ladata moduulia. Testi vahtii, että ne pysyvät samoina.
+const USERS_API = "https://ucdpjogkfwougtswreta.supabase.co";
+const KEY = "sb_publishable_7FPXqZJxDNnqaKngopoVIw_7smmd7Ie";
+/** Vanhempaa muutosta ei näytetä uutena. Sama kuin ilmoituksen voimassaolo palvelussa. */
+const EVENT_AGE = 6 * 3600 * 1000;
+
+/** Rinteet ovat tärkeimmät: ne ovat otsikossa, kun ne muuttuivat. Hissit ovat silloin tekstissä. */
+function pushText(event, status, now, fi) {
+  const fresh = event && now - Date.parse(event.at) < EVENT_AGE ? event : {};
+  const names = fi ? { slopes: "Rinteitä auki", lifts: "Hissejä auki" } : { slopes: "Slopes open", lifts: "Lifts open" };
+  const line = (key) => {
+    const c = fresh[key] || status?.[key];
+    if (!c) return null;
+    const diff = c.from === undefined ? 0 : c.open - c.from;
+    return `${names[key]} ${c.open}/${c.total}${diff ? ` (${diff > 0 ? "+" : "−"}${Math.abs(diff)})` : ""}`;
+  };
+  const [first, second] = fresh.lifts && !fresh.slopes ? ["lifts", "slopes"] : ["slopes", "lifts"];
+  const date = new Intl.DateTimeFormat("sv-SE", { timeZone: "Europe/Helsinki", dateStyle: "short" }).format(now);
+  const today = status?.days.find((d) => d.date === date);
+  const hours = today?.open ? `${fi ? "Tänään" : "Today"} ${today.hours}` : today?.open === false ? (fi ? "Tänään suljettu" : "Closed today") : null;
+  const body = [line(second), hours].filter(Boolean).map((text) => `${text}.`).join(" ");
+  return { title: line(first) || (fi ? "Rinnetilanne muuttui" : "Slope status changed"), body: body || (fi ? "Katso, mitä on auki." : "See what is open.") };
+}
+
 async function notify() {
-  const fi = !/^en\b/i.test(navigator.language || "fi");
-  let body = fi ? "Katso, mitä on auki." : "See what is open.";
-  try {
-    const resp = await fetch(`status.json?push=${Date.now()}`, { cache: "no-store", signal: AbortSignal.timeout(5000) });
+  const get = async (url, options) => {
+    const resp = await fetch(url, { cache: "no-store", signal: AbortSignal.timeout(5000), ...options });
     if (!resp.ok) throw new Error(`HTTP ${resp.status}`);
-    const { lifts: l, slopes: s, days } = await resp.json();
-    const date = new Intl.DateTimeFormat("sv-SE", { timeZone: "Europe/Helsinki", dateStyle: "short" }).format(new Date());
-    const today = days.find((d) => d.date === date);
-    const parts = [];
-    if (l && s) parts.push(fi ? `Avoinna ${l.open}/${l.total} hissiä ja ${s.open}/${s.total} rinnettä.` : `${l.open}/${l.total} lifts and ${s.open}/${s.total} slopes open.`);
-    if (today?.open) parts.push(fi ? `Tänään ${today.hours}.` : `Today ${today.hours}.`);
-    if (today?.open === false) parts.push(fi ? "Tänään suljettu." : "Closed today.");
-    if (parts.length) body = parts.join(" ");
-  } catch (err) {
-    console.warn(err);
-  }
-  await self.registration.showNotification(fi ? "Sveitsissä avattiin lisää rinteitä tai hissejä" : "More slopes or lifts open at Sveitsi", {
-    body, icon: "icon-192.png", tag: "sveitsi-rinteet", lang: fi ? "fi" : "en",
-  });
+    return resp.json();
+  };
+  const [event, status] = await Promise.all([
+    get(`${USERS_API}/rest/v1/rpc/latest_push`, { method: "POST", headers: { apikey: KEY, "Content-Type": "application/json" }, body: "{}" }),
+    get(`status.json?push=${Date.now()}`),
+  ].map((p) => p.catch((err) => void console.warn(err))));
+  const fi = !/^en\b/i.test(navigator.language || "fi");
+  const { title, body } = pushText(event, status, Date.now(), fi);
+  await self.registration.showNotification(title, { body, icon: "icon-192.png", tag: "sveitsi-rinteet", lang: fi ? "fi" : "en" });
 }
 
 self.addEventListener("notificationclick", (e) => {

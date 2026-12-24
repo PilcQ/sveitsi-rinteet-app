@@ -1,7 +1,7 @@
 /**
- * Lähettää ilmoituksen, kun Sveitsissä avataan uusi rinne tai hissi.
+ * Lähettää ilmoituksen, kun Sveitsissä avataan tai suljetaan rinteitä tai hissejä.
  * Tietokannan ajastus (pg_cron) kutsuu tätä 5 minuutin välein. Kutsun tunniste on taulussa private.push_config.
- * Ilmoituksessa ei ole sisältöä: puhelin hakee tilanteen itse (public/sw.js).
+ * Ilmoituksessa ei ole sisältöä: puhelin hakee muutoksen itse (latest_push, public/sw.js).
  */
 import postgres from "npm:postgres@3.4.7";
 import { base64url, compare, vapidHeader, type Status } from "./logic.ts";
@@ -69,12 +69,13 @@ Deno.serve(async (req) => {
   if (!resp.ok) return Response.json({ error: `status ${resp.status}` }, { status: 502 });
   const status = (await resp.json()) as Status;
   // Rivi lukitaan, jotta kaksi samanaikaista kutsua ei lähetä samaa ilmoitusta.
-  const notify = await sql.begin(async (tx) => {
+  const changes = await sql.begin(async (tx) => {
     const [prev] = await tx`select lifts, slopes from private.push_config for update`;
     const result = compare({ lifts: prev.lifts, slopes: prev.slopes }, status, new Date());
     if (result) await tx`update private.push_config set lifts = ${result.counts.lifts}, slopes = ${result.counts.slopes}, checked_at = now()`;
-    return result?.notify ?? false;
+    if (result?.changes) await tx`update private.push_config set event = ${tx.json({ ...result.changes, at: new Date().toISOString() } as never)}`;
+    return result?.changes ?? null;
   });
-  if (!notify) return Response.json({ notify });
-  return Response.json({ notify, ...(await send(key, publicKey, await sql`select endpoint from private.push_subscriptions`)) });
+  if (!changes) return Response.json({ changes });
+  return Response.json({ changes, ...(await send(key, publicKey, await sql`select endpoint from private.push_subscriptions`)) });
 });

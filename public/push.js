@@ -1,4 +1,4 @@
-// Ilmoitukset uusista rinteistä ja hisseistä. Palveluun tallennetaan vain selaimen antama ilmoitusosoite.
+// Ilmoitukset rinteiden ja hissien muutoksista. Palveluun tallennetaan vain selaimen antama ilmoitusosoite.
 // Lähetys: supabase/functions/push. Ilmoituksen teksti tehdään puhelimessa (sw.js).
 import { USERS_API, KEY } from "./users.js";
 
