@@ -191,9 +191,12 @@ function message(text, retry) {
   $("retry").hidden = !retry;
 }
 
+// Pidempi kuin sw.js:n raja, jotta puhelimen muistissa oleva tilanne ehtii tulla ensin.
+const TIMEOUT = 15_000;
+
 async function load() {
   try {
-    const resp = await fetch("status.json", { cache: "no-store" });
+    const resp = await fetch("status.json", { cache: "no-store", signal: AbortSignal.timeout(TIMEOUT) });
     if (!resp.ok) throw new Error(`HTTP ${resp.status}`);
     data = await resp.json();
     loadedAt = Date.now();
