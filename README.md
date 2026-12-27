@@ -87,6 +87,9 @@ GitHub Pagesiin. Lähteitä haetaan siis yhteisesti kaikille käyttäjille.
 - Ilman verkkoyhteyttä näkyy viimeksi haettu tilanne.
 - Ajankohtaista-rivi näyttää hiihtokeskuksen uusimman tiedotteen otsikon ja linkin siihen (enintään 45 päivää vanha).
 - Viikkonäkymän päivää napauttamalla näkyy päivän sää tunneittain aukioloajalta.
+- UV-indeksi kertoo auringon ihoa polttavan säteilyn voimakkuuden. Se näkyy vasta arvosta 3: keltainen 3–5 (kohtalainen),
+  oranssi 6–7 (voimakas) ja punainen 8 tai yli (hyvin voimakas). Keskitalvella ja illalla se on yleensä piilossa. Luku on
+  mittaus Helsingin Kumpulasta, noin 50 km rinteiltä, joten pilvisyys voi olla Hyvinkäällä erilainen.
 - Hissien ja rinteiden määrän vieressä näkyy muutos edelliseen aukiolopäivään, esimerkiksi *+1 eilisestä*.
 - Bussirivi näyttää linjan 8 jäljellä olevat vuorot samalta päivältä ja arvion, milloin bussi on hiihtokeskuksella tai paluubussi Golftien pysäkillä. Se on piilossa viikonloppuisin, pyhinä, viimeisen
   vuoron jälkeen ja silloin, kun rinne on tänään kiinni. Ajat ja voimassaolo ovat tiedostossa `public/bus.js`: päivitä ne, kun aikataulu vaihtuu.
