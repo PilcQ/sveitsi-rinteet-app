@@ -270,6 +270,10 @@ export function parsePost(content: string, published: string, link: string | nul
   return result;
 }
 
+/** Vain hiihtokeskuksen oma osoite kelpaa: linkki päätyy sovellukseen. */
+const safeLink = (link: unknown): string | null =>
+  typeof link === "string" && link.startsWith("https://sveitsinhiihtokeskus.fi/") ? link : null;
+
 /** Tiedotteet vanhimmasta uusimpaan: uudempi voittaa. */
 export function parsePosts(posts: Post[]): Exceptions {
   const items: { date: string; id: number; content: string; link: string | null }[] = [];
@@ -279,7 +283,7 @@ export function parsePosts(posts: Post[]): Exceptions {
     const title = clean(post.title?.rendered ?? "");
     const content = post.content?.rendered ?? "";
     if (NOT_SLOPES.test(title) || !OPENING_POST.test(`${title} ${content}`)) continue;
-    const link = /^https:\/\//.test(post.link ?? "") ? post.link! : null;
+    const link = safeLink(post.link);
     items.push({ date, id: post.id ?? 0, content, link });
   }
   items.sort((a, b) => (a.date === b.date ? a.id - b.id : a.date < b.date ? -1 : 1));
@@ -297,7 +301,8 @@ export function latestNews(posts: Post[]): News | null {
   const found = posts.flatMap((post) => {
     const date = /^\d{4}-\d{2}-\d{2}T[\d:]+/.exec(post?.date ?? "")?.[0];
     const title = clean(stripTags(post?.title?.rendered ?? "")).slice(0, 200);
-    return date && title && /^https:\/\/sveitsinhiihtokeskus\.fi\//.test(post.link ?? "") ? [{ title, date, link: post.link! }] : [];
+    const link = safeLink(post?.link);
+    return date && title && link ? [{ title, date, link }] : [];
   });
   const news = found.sort((a, b) => (a.date < b.date ? 1 : -1))[0];
   return news ? { ...news, title: news.title[0]!.toUpperCase() + news.title.slice(1), date: news.date.slice(0, 10) } : null;
