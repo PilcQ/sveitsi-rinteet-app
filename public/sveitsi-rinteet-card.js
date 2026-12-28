@@ -4,7 +4,7 @@
  * Kortti löytyy kojelaudan editorista: Lisää kortti → Sveitsin rinteet.
  */
 
-const CARD_VERSION = "0.8.0";
+const CARD_VERSION = "0.8.3";
 const DOMAIN = "sveitsi_rinteet";
 
 // Oletusentiteetit (id:t ovat kiinteät) ja vastaavat translation_key:t varahakua varten.
@@ -368,8 +368,10 @@ class SveitsiRinteetCard extends HTMLElement {
     const chips = [];
     if (hours) chips.push(`<span class="chip"><ha-icon icon="mdi:clock-outline"></ha-icon>${esc(hours)}</span>`);
     if (a.source === "poikkeus") chips.push(`<span class="chip warn"><ha-icon icon="mdi:alert-circle-outline"></ha-icon>${t.exception}</span>`);
+    // esc() ei estä javascript:-osoitetta, ja kortille voi valita minkä tahansa entiteetin.
+    const link = typeof a.link === "string" && a.link.startsWith("https://") ? a.link : null;
     const note = a.note
-      ? `<div class="note">${esc(a.note)}${a.link ? ` · <a href="${esc(a.link)}" target="_blank" rel="noopener">${t.news} ›</a>` : ""}</div>`
+      ? `<div class="note">${esc(a.note)}${link ? ` · <a href="${esc(link)}" target="_blank" rel="noopener">${t.news} ›</a>` : ""}</div>`
       : "";
     const icon = status.kind === "tomorrow" ? ICONS.tomorrow : ICONS[status.kind];
     return `
@@ -838,7 +840,8 @@ const STYLE = `
   }
 `;
 
-if (!customElements.get("sveitsi-rinteet-card")) {
+const registerCard = () => {
+  if (customElements.get("sveitsi-rinteet-card")) return;
   customElements.define("sveitsi-rinteet-card", SveitsiRinteetCard);
   window.customCards = window.customCards || [];
   window.customCards.push({
@@ -849,4 +852,12 @@ if (!customElements.get("sveitsi-rinteet-card")) {
     documentationURL: "https://github.com/PilcQ/ha-sveitsi-rinteet#kojelautakortti",
   });
   console.info(`%c SVEITSI-RINTEET-CARD %c ${CARD_VERSION} `, "color:#fff;background:#1565c0;font-weight:700", "color:#1565c0;background:#fff");
+};
+
+// Home Assistant vaihtaa window.customElements-rekisterin omaansa käynnistyessään, ja sitä ennen
+// määritelty kortti katoaa ("Custom element doesn't exist"). Siksi kortti odottaa sovellusta.
+if (document.querySelector("home-assistant") && !customElements.get("home-assistant")) {
+  customElements.whenDefined("home-assistant").then(registerCard);
+} else {
+  registerCard();
 }

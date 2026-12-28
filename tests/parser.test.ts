@@ -43,7 +43,11 @@ test("joulutiedote", () => {
 
 test("vaarallinen linkki hylätään", () => {
   const post = { id: 1, date: "2026-12-01T10:00:00", link: "javascript:alert(1)", title: { rendered: "Aukiolot" }, content: { rendered: "<p>24.12. Suljettu</p>" } };
-  expect(parsePosts([post])["2026-12-24"]!.link).toBeNull();
+  for (const link of [post.link, "https://example.com/", "http://sveitsinhiihtokeskus.fi/x/", "https://sveitsinhiihtokeskus.fi.example.com/"]) {
+    expect(parsePosts([{ ...post, link }])["2026-12-24"]).toMatchObject({ opens: null, link: null });
+  }
+  const link = "https://sveitsinhiihtokeskus.fi/x/";
+  expect(parsePosts([{ ...post, link }])["2026-12-24"]!.link).toBe(link);
 });
 
 test("jakso vuodenvaihteen yli", () => {
