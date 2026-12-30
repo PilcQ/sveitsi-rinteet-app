@@ -1,3 +1,5 @@
+@AGENTS.md
+
 # Ohjeet tämän sovelluksen muuttamiseen
 
 ## Sääntö: tiedostojen tuoreus tarkistetaan aina
