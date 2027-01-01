@@ -17,6 +17,8 @@ concurrency:
 jobs:
   deploy:
     runs-on: ubuntu-latest
+    # Ajo kestää noin minuutin. Jumiin jäänyt ajo estäisi seuraavat päivitykset (oletusraja on 6 tuntia).
+    timeout-minutes: 10
     environment:
       name: github-pages
       url: ${{ steps.deploy.outputs.page_url || steps.uusinta.outputs.page_url }}

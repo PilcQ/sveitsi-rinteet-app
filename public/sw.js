@@ -1,7 +1,9 @@
 // Verkko ensin, muisti varalla: sovellus aukeaa ilman yhteyttäkin, mutta päivitykset näkyvät heti.
-const CACHE = "sveitsi-v24";
+const CACHE = "sveitsi-v25";
 const SHELL = ["./", "style.css", "app.js", "state.js", "bus.js", "share.js", "users.js", "push.js", "icons.js", "sveitsi-rinteet-card.js", "manifest.webmanifest", "icon-192.png", "made-by-pilcq.svg", "made-by-pilcq-dark.svg", "buy-me-a-coffee.png", "kulppa-labs.svg"];
 const TIMEOUT = 8000;
+/** Sivun runko on jo muistissa, joten huonolla yhteydellä sitä ei odoteta kauan. */
+const PAGE_TIMEOUT = 3000;
 
 self.addEventListener("install", (e) => {
   e.waitUntil(caches.open(CACHE)
@@ -19,7 +21,7 @@ self.addEventListener("activate", (e) => {
 self.addEventListener("fetch", (e) => {
   const url = new URL(e.request.url);
   if (e.request.method !== "GET" || url.origin !== location.origin) return;
-  e.respondWith(networkFirst(e.request));
+  e.respondWith(url.searchParams.has("v") ? cacheFirst(e) : networkFirst(e.request));
 });
 
 // Ilmoitus rinteiden ja hissien muutoksista. Viestissä ei ole sisältöä, joten muutos ja päivän aukiolo haetaan tässä.
@@ -73,11 +75,18 @@ self.addEventListener("notificationclick", (e) => {
   }));
 });
 
+// Versioidun osoitteen (?v=…) sisältö ei muutu, joten verkkoa ei odoteta. Tiedosto tarkistetaan silti taustalla.
+async function cacheFirst(e) {
+  const network = networkFirst(e.request);
+  e.waitUntil(network.catch(() => {}));
+  return (await (await caches.open(CACHE)).match(e.request)) || network;
+}
+
 async function networkFirst(request) {
   const cache = await caches.open(CACHE);
   try {
     // Selaimen oma välimuisti ohitetaan, jotta uusi sivu ei saa rinnalleen vanhaa tyyliä tai koodia.
-    const resp = await fetch(request, { cache: "no-cache", signal: AbortSignal.timeout(TIMEOUT) });
+    const resp = await fetch(request, { cache: "no-cache", signal: AbortSignal.timeout(request.mode === "navigate" ? PAGE_TIMEOUT : TIMEOUT) });
     if (resp.ok) await cache.put(request, resp.clone());
     if (resp.status < 500) return resp;
     return (await fromCache(cache, request)) || resp;
