@@ -10,6 +10,8 @@ saada rinnalleen vanhan tyylin tai koodin, ja näkymä rikkoutuu (kävi 18.12.20
 - `src/version.ts` lisää julkaisussa jokaiseen tyyli- ja kooditiedoston osoitteeseen version (`?v=…`).
 - `public/sw.js` hakee tiedostot ohi selaimen välimuistin. Uusi tiedosto lisätään sen listaan `SHELL`,
   ja `CACHE`-nimen numeroa nostetaan, kun `public/`-kansio muuttuu.
+- Versioitu tiedosto (`?v=…`) annetaan heti puhelimen muistista ja tarkistetaan taustalla. Sivu ja `status.json` haetaan
+  ensin verkosta.
 - `tests/version.test.ts` estää julkaisun, jos sääntö rikkoutuu. Testiä ei poisteta eikä ohiteta.
 - Uusi painike tai rivi on `index.html`-tiedostossa `hidden`, ja koodi tuo sen näkyviin.
 
